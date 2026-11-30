@@ -1,0 +1,59 @@
+icd_chapter,icd_chapter_desc,icd_block,icd_block_desc,icd_level1,icd_level1_desc,icd_level2,icd_level2_desc,chronic_family
+I,Certain infectious and parasitic diseases,A00-A09,Intestinal infectious diseases,A01,Typhoid and paratyphoid fevers,A010,Typhoid fever,
+I,Certain infectious and parasitic diseases,A00-A09,Intestinal infectious diseases,A09,Other gastroenteritis and colitis of infectious and unspecified origin,A099,Gastroenteritis and colitis of unspecified origin,
+I,Certain infectious and parasitic diseases,A30-A49,Other bacterial diseases,A41,Other sepsis,A419,"Sepsis, unspecified",
+I,Certain infectious and parasitic diseases,B25-B34,Other viral diseases,B34,Viral infection of unspecified site,B349,"Viral infection, unspecified",
+II,Neoplasms,C50-C50,Malignant neoplasm of breast,C50,Malignant neoplasm of breast,C509,"Malignant neoplasm: Breast, unspecified",
+II,Neoplasms,C15-C26,Malignant neoplasms of digestive organs,C18,Malignant neoplasm of colon,C189,"Malignant neoplasm: Colon, unspecified",
+II,Neoplasms,D10-D36,Benign neoplasms,D25,Leiomyoma of uterus,D259,"Leiomyoma of uterus, unspecified",
+III,Diseases of the blood and blood-forming organs and certain disorders involving the immune mechanism,D50-D53,Nutritional anaemias,D50,Iron deficiency anaemia,D509,"Iron deficiency anaemia, unspecified",
+IV,"Endocrine, nutritional and metabolic diseases",E10-E14,Diabetes mellitus,E10,Type 1 diabetes mellitus,E109,Type 1 diabetes mellitus without complications,diabetes_indicator
+IV,"Endocrine, nutritional and metabolic diseases",E10-E14,Diabetes mellitus,E11,Type 2 diabetes mellitus,E119,Type 2 diabetes mellitus without complications,diabetes_indicator
+IV,"Endocrine, nutritional and metabolic diseases",E10-E14,Diabetes mellitus,E11,Type 2 diabetes mellitus,E115,Type 2 diabetes mellitus with peripheral circulatory complications,diabetes_indicator
+IV,"Endocrine, nutritional and metabolic diseases",E10-E14,Diabetes mellitus,E14,Unspecified diabetes mellitus,E149,Unspecified diabetes mellitus without complications,diabetes_indicator
+IV,"Endocrine, nutritional and metabolic diseases",E70-E90,Metabolic disorders,E78,Disorders of lipoprotein metabolism and other lipidaemias,E780,Pure hypercholesterolaemia,hyperlipidemia_indicator
+IV,"Endocrine, nutritional and metabolic diseases",E70-E90,Metabolic disorders,E78,Disorders of lipoprotein metabolism and other lipidaemias,E785,"Hyperlipidaemia, unspecified",hyperlipidemia_indicator
+VI,Diseases of the nervous system,G40-G47,Episodic and paroxysmal disorders,G40,Epilepsy,G409,"Epilepsy, unspecified",
+VI,Diseases of the nervous system,G40-G47,Episodic and paroxysmal disorders,G45,Transient cerebral ischaemic attacks and related syndromes,G459,"Transient cerebral ischaemic attack, unspecified",
+VII,Diseases of the eye and adnexa,H25-H28,Disorders of lens,H25,Senile cataract,H259,"Senile cataract, unspecified",
+VII,Diseases of the eye and adnexa,H25-H28,Disorders of lens,H26,Other cataract,H269,"Cataract, unspecified",
+VIII,Diseases of the ear and mastoid process,H65-H75,Diseases of middle ear and mastoid,H66,Suppurative and unspecified otitis media,H669,"Otitis media, unspecified",
+IX,Diseases of the circulatory system,I10-I15,Hypertensive diseases,I11,Hypertensive heart disease,I119,Hypertensive heart disease without (congestive) heart failure,hypertension_indicator
+IX,Diseases of the circulatory system,I10-I15,Hypertensive diseases,I12,Hypertensive renal disease,I129,Hypertensive renal disease without renal failure,hypertension_indicator
+IX,Diseases of the circulatory system,I10-I15,Hypertensive diseases,I13,Hypertensive heart and renal disease,I139,"Hypertensive heart and renal disease, unspecified",hypertension_indicator
+IX,Diseases of the circulatory system,I10-I15,Hypertensive diseases,I15,Secondary hypertension,I159,"Secondary hypertension, unspecified",hypertension_indicator
+IX,Diseases of the circulatory system,I20-I25,Ischaemic heart diseases,I20,Angina pectoris,I200,Unstable angina,
+IX,Diseases of the circulatory system,I20-I25,Ischaemic heart diseases,I21,Acute myocardial infarction,I219,"Acute myocardial infarction, unspecified",
+IX,Diseases of the circulatory system,I20-I25,Ischaemic heart diseases,I25,Chronic ischaemic heart disease,I251,Atherosclerotic heart disease,
+IX,Diseases of the circulatory system,I30-I52,Other forms of heart disease,I48,Atrial fibrillation and flutter,I489,"Atrial fibrillation and atrial flutter, unspecified",
+IX,Diseases of the circulatory system,I30-I52,Other forms of heart disease,I50,Heart failure,I509,"Heart failure, unspecified",
+IX,Diseases of the circulatory system,I60-I69,Cerebrovascular diseases,I63,Cerebral infarction,I639,"Cerebral infarction, unspecified",
+X,Diseases of the respiratory system,J00-J06,Acute upper respiratory infections,J06,Acute upper respiratory infections of multiple and unspecified sites,J069,"Acute upper respiratory infection, unspecified",
+X,Diseases of the respiratory system,J09-J18,Influenza and pneumonia,J18,"Pneumonia, organism unspecified",J189,"Pneumonia, unspecified",
+X,Diseases of the respiratory system,J30-J39,Other diseases of upper respiratory tract,J32,Chronic sinusitis,J329,"Chronic sinusitis, unspecified",
+X,Diseases of the respiratory system,J30-J39,Other diseases of upper respiratory tract,J35,Chronic diseases of tonsils and adenoids,J350,Chronic tonsillitis,
+X,Diseases of the respiratory system,J40-J47,Chronic lower respiratory diseases,J44,Other chronic obstructive pulmonary disease,J441,"Chronic obstructive pulmonary disease with acute exacerbation, unspecified",
+X,Diseases of the respiratory system,J40-J47,Chronic lower respiratory diseases,J45,Asthma,J459,"Asthma, unspecified",
+XI,Diseases of the digestive system,K20-K31,"Diseases of oesophagus, stomach and duodenum",K29,Gastritis and duodenitis,K297,"Gastritis, unspecified",
+XI,Diseases of the digestive system,K35-K38,Diseases of appendix,K35,Acute appendicitis,K358,"Acute appendicitis, other and unspecified",
+XI,Diseases of the digestive system,K40-K46,Hernia,K40,Inguinal hernia,K409,"Unilateral or unspecified inguinal hernia, without obstruction or gangrene",
+XI,Diseases of the digestive system,K55-K64,Other diseases of intestines,K60,Fissure and fistula of anal and rectal regions,K603,Anal fistula,
+XI,Diseases of the digestive system,K55-K64,Other diseases of intestines,K61,Abscess of anal and rectal regions,K610,Anal abscess,
+XI,Diseases of the digestive system,K55-K64,Other diseases of intestines,K64,Haemorrhoids and perianal venous thrombosis,K649,"Haemorrhoids, unspecified",
+XI,Diseases of the digestive system,K80-K87,"Disorders of gallbladder, biliary tract and pancreas",K80,Cholelithiasis,K802,Calculus of gallbladder without cholecystitis,
+XI,Diseases of the digestive system,K80-K87,"Disorders of gallbladder, biliary tract and pancreas",K81,Cholecystitis,K810,Acute cholecystitis,
+XI,Diseases of the digestive system,K80-K87,"Disorders of gallbladder, biliary tract and pancreas",K85,Acute pancreatitis,K859,"Acute pancreatitis, unspecified",
+XII,Diseases of the skin and subcutaneous tissue,L00-L08,Infections of the skin and subcutaneous tissue,L02,"Cutaneous abscess, furuncle and carbuncle",L024,"Cutaneous abscess, furuncle and carbuncle of limb",
+XII,Diseases of the skin and subcutaneous tissue,L00-L08,Infections of the skin and subcutaneous tissue,L03,Cellulitis,L031,Cellulitis of other parts of limb,
+XIII,Diseases of the musculoskeletal system and connective tissue,M15-M19,Arthrosis,M16,Coxarthrosis [arthrosis of hip],M161,Other primary coxarthrosis,
+XIII,Diseases of the musculoskeletal system and connective tissue,M15-M19,Arthrosis,M17,Gonarthrosis [arthrosis of knee],M171,Other primary gonarthrosis,
+XIII,Diseases of the musculoskeletal system and connective tissue,M50-M54,Other dorsopathies,M51,Other intervertebral disc disorders,M511,Lumbar and other intervertebral disc disorders with radiculopathy,
+XIV,Diseases of the genitourinary system,N17-N19,Renal failure,N18,Chronic kidney disease,N185,"Chronic kidney disease, stage 5",
+XIV,Diseases of the genitourinary system,N20-N23,Urolithiasis,N20,Calculus of kidney and ureter,N200,Calculus of kidney,
+XIV,Diseases of the genitourinary system,N30-N39,Other diseases of urinary system,N39,Other disorders of urinary system,N390,"Urinary tract infection, site not specified",
+XVIII,"Symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified",R10-R19,Symptoms and signs involving the digestive system and abdomen,R10,Abdominal and pelvic pain,R104,Other and unspecified abdominal pain,
+XVIII,"Symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified",R50-R69,General symptoms and signs,R50,Fever of other and unknown origin,R509,"Fever, unspecified",
+XIX,"Injury, poisoning and certain other consequences of external causes",S00-S09,Injuries to the head,S06,Intracranial injury,S060,Concussion,
+XIX,"Injury, poisoning and certain other consequences of external causes",S50-S59,Injuries to the elbow and forearm,S52,Fracture of forearm,S525,Fracture of lower end of radius,
+XIX,"Injury, poisoning and certain other consequences of external causes",S70-S79,Injuries to the hip and thigh,S72,Fracture of femur,S720,Fracture of neck of femur,
+XIX,"Injury, poisoning and certain other consequences of external causes",S80-S89,Injuries to the knee and lower leg,S82,"Fracture of lower leg, including ankle",S822,Fracture of shaft of tibia,

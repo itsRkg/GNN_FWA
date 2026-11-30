@@ -1,0 +1,262 @@
+# Synthetic data parameters (Block B1). Nothing in src/generate is hard-coded: sizes, rates and
+# scenario settings all live here.
+#
+# EVERY number in this file is a synthetic-data choice, NOT a fact about our real portfolio.
+# Items that encode a guess about the REAL data's structure or meaning are tagged [ASSUMPTION Ax]
+# and listed in 00_BIBLE.md §6.
+
+# ---------------------------------------------------------------- time window (bible §8)
+window:
+  issue_start: "2024-01-01"
+  issue_end: "2026-06-30"
+  claims_until: "2026-10-31"      # last possible date of admission (doa)
+  snapshot_date: "2026-11-15"     # extract date: post-decision dates after this are blank (claim still open)
+  policy_term_days: 365           # [ASSUMPTION A8] annual policies; claims fall inside the policy year
+
+# ---------------------------------------------------------------- sizes (D9)
+sizes:
+  n_policies: 20000
+  members_per_policy:              # mean ~2.23 -> ~44.6k members
+    values: [1, 2, 3, 4, 5, 6]
+    probs:  [0.35, 0.33, 0.14, 0.12, 0.04, 0.02]
+  n_parent_claims: 6000            # includes planted parent claims
+  n_extension_claims: 1500         # includes planted extension claims
+  n_hospitals: 250
+
+# ---------------------------------------------------------------- geography (customer + hospital)
+# City -> state -> zone are real facts. Weights, cost factors are synthetic.
+# pin_prefix = first 3 digits of the city's postal codes; the last 3 digits are random (synthetic).
+cities:
+  - {city: Mumbai,    state: Maharashtra,   zone: West,  weight: 0.16, cost_factor: 1.25, pin_prefix: "400"}
+  - {city: Delhi,     state: Delhi,         zone: North, weight: 0.15, cost_factor: 1.20, pin_prefix: "110"}
+  - {city: Bengaluru, state: Karnataka,     zone: South, weight: 0.13, cost_factor: 1.15, pin_prefix: "560"}
+  - {city: Chennai,   state: Tamil Nadu,    zone: South, weight: 0.10, cost_factor: 1.05, pin_prefix: "600"}
+  - {city: Hyderabad, state: Telangana,     zone: South, weight: 0.10, cost_factor: 1.05, pin_prefix: "500"}
+  - {city: Pune,      state: Maharashtra,   zone: West,  weight: 0.09, cost_factor: 1.05, pin_prefix: "411"}
+  - {city: Kolkata,   state: West Bengal,   zone: East,  weight: 0.09, cost_factor: 0.95, pin_prefix: "700"}
+  - {city: Ahmedabad, state: Gujarat,       zone: West,  weight: 0.07, cost_factor: 0.95, pin_prefix: "380"}
+  - {city: Jaipur,    state: Rajasthan,     zone: North, weight: 0.06, cost_factor: 0.90, pin_prefix: "302"}
+  - {city: Lucknow,   state: Uttar Pradesh, zone: North, weight: 0.05, cost_factor: 0.85, pin_prefix: "226"}
+customer_city_same_as_seller: 0.85   # share of policies whose customer city = the seller's city
+
+# ---------------------------------------------------------------- channels and hierarchy
+# [ASSUMPTION A3] new_channel -> sub_channel mapping. [D23] role chains per channel.
+channels:
+  - {new_channel: Agency,       sub_channel: Agency,       share: 0.60}
+  - {new_channel: Channel Wise, sub_channel: Axis BB,      share: 0.14}
+  - {new_channel: Channel Wise, sub_channel: HDFC BB,      share: 0.12}
+  - {new_channel: Private Bank, sub_channel: Private Bank, share: 0.14}
+
+hierarchy:
+  agency:                          # ZM -> RM -> AM -> BM(branch) -> SM -> agent   [ASSUMPTION A4]
+    n_branches: 90                 # split across zones by zone weight; one BM per branch
+    branches_per_am: 3
+    ams_per_rm: 3
+    sms_per_branch: 2
+    n_agents: 480
+  bank:                            # RM(as RSM) -> AM(as ASM) -> SM -> agent   [D23]
+    Axis BB:      {n_rm: 3, ams_per_rm: 2, sms_per_am: 4, n_agents: 100}
+    HDFC BB:      {n_rm: 3, ams_per_rm: 2, sms_per_am: 4, n_agents: 100}
+    Private Bank: {n_rm: 2, ams_per_rm: 2, sms_per_am: 3, n_agents: 70}
+  bank_branch_fields_blank: true   # [ASSUMPTION A9] branch_name/code only filled for Agency (BM is Agency-only, D23)
+  agent_productivity_sigma: 0.8    # lognormal spread of policies per agent
+  advisor_code_fill: 0.70          # [D20] advisor_code is a separate id, not merged with agent_code
+  fls_name: {AGENT: 0.92, BROKER: 0.08}
+  agency_partner:                  # [ASSUMPTION A10] partner fields filled for a share of Agency agents only
+    n_partners: 15
+    fill_share_agency: 0.30
+  supervisor_per_sm_team: true     # [ASSUMPTION A4] one current_supervisor per SM team, kept as an Intermediary property
+
+# ---------------------------------------------------------------- policies and members
+policy:
+  business_type: {fresh: 0.45, renewal: 0.45, port: 0.10}
+  products:                        # neutral synthetic labels (real product names unknown)
+    product_name: {PRODUCT_A: 0.5, PRODUCT_B: 0.3, PRODUCT_C: 0.2}
+    plan_name: {PLAN_1: 0.5, PLAN_2: 0.35, PLAN_3: 0.15}
+    policy_variant: {VARIANT_X: 0.6, VARIANT_Y: 0.4}
+  si_buckets:                      # [ASSUMPTION A11] label format unknown; base_rate = synthetic premium per adult aged 35
+    - {si_bucket: "0-3L",   prob: 0.15, base_rate: 5000}
+    - {si_bucket: "3-5L",   prob: 0.35, base_rate: 7000}
+    - {si_bucket: "5-10L",  prob: 0.30, base_rate: 9500}
+    - {si_bucket: "10-15L", prob: 0.10, base_rate: 11500}
+    - {si_bucket: "15-25L", prob: 0.07, base_rate: 14000}
+    - {si_bucket: "25L+",   prob: 0.03, base_rate: 18000}
+  premium:
+    age_slope: 0.03                # per-member factor = exp(age_slope * (age - 35)) for adults
+    child_factor: 0.45             # members < 18
+    family_discount_per_member: 0.05
+    family_discount_floor: 0.75
+    noise_sigma: 0.08
+  pa_rider_rate: 0.20              # [ASSUMPTION A12] indicators coded 0/1
+  auto_debit_rate: 0.30
+  # [ASSUMPTION A13] distribution_channel and business_category values unknown -> copied from new_channel / sub_channel
+member:
+  self_age: [22, 65]
+  single_self_age: [22, 75]
+  spouse_age_offset_mean: -2
+  spouse_age_offset_sd: 3
+  child_age_max: 25
+  parent_age_offset: [22, 32]
+  max_age: 85
+  # member-level indicators (D18): probability by age band  [<30, 30-44, 45-59, 60+]
+  indicator_prob:
+    diabetes_indicator:       [0.01, 0.05, 0.15, 0.25]
+    hypertension_indicator:   [0.01, 0.07, 0.20, 0.35]
+    hyperlipidemia_indicator: [0.01, 0.05, 0.12, 0.18]
+  other_chronic_prob: 0.03         # chronic_indicator = any of the three OR this extra chance
+  # [ASSUMPTION A14] ped_flag (member-level, 0/1) = 1 when the member declared a chronic condition (B6: replaces n_ped_members)
+  # [ASSUMPTION A15] member age is NOT emitted (not in the feature list); it only drives patient_age on claims
+
+# ---------------------------------------------------------------- hospitals (A7: fields sit on claim rows)
+hospital:
+  tiers:
+    - {tier: premium, prob: 0.20, cost_mult: 1.35, popularity: 1.3}
+    - {tier: mid,     prob: 0.50, cost_mult: 1.00, popularity: 1.0}
+    - {tier: budget,  prob: 0.30, cost_mult: 0.80, popularity: 0.8}
+  popularity_sigma: 1.0
+  name_suffixes: [Hospital, Multispeciality Hospital, Nursing Home, Medical Centre, Superspeciality Hospital, Memorial Hospital]
+  rohinicode_fill: 0.85            # row-level fill on claim rows
+  hospital_code_fill: 0.40         # "may have low fill rate" (feature list)
+  pincode_fill: 0.97
+  name_variant_rate: 0.05          # share of claim rows with a spelling variant of the hospital name
+  same_city_share: 0.90            # share of claims at a hospital in the customer's city
+
+# ---------------------------------------------------------------- claims
+claims:
+  amount_scale: 0.70               # global multiplier on base_amount (calibration knob; 0.70 -> ICR ~70%)
+  amount_sigma: 0.35
+  los_amount_power: 0.5            # amount *= (los / los_mean) ** power
+  member_hazard_by_age: {child: 0.6, adult_young: 0.8, adult_mid: 1.3, senior: 2.0}   # <18, 18-45, 46-60, 61+
+  chronic_hazard_mult: 1.5
+  fresh_waiting_days: 30           # [ASSUMPTION A16] fresh policies: no non-injury admissions in the first 30 days (background only)
+  injury_chapter: "XIX"
+  chronic_code_mult_if_indicator: 8.0    # weight multiplier for diabetes/hypertension/lipid codes when the member has the indicator
+  chronic_code_mult_if_not: 0.15
+  background_no_chronic_before_days: 45  # background never puts a chronic-family claim within 45 days on an indicator-0 member
+  older_code_age_mult: {lt40: 0.1, 40to59: 1.0, ge60: 2.0}
+  intimation_lag:                  # days from doa to intimation [ASSUMPTION A17]
+    - {range: [-5, -1], prob: 0.20}    # planned admission, intimated before
+    - {range: [0, 2],   prob: 0.60}
+    - {range: [3, 30],  prob: 0.20}    # reimbursement-style late intimation
+  outcome_probs: {settled: 0.80, repudiated: 0.07, denied: 0.05, open: 0.08}
+  recent_open_days: 60             # claims with doa in the last N days before claims_until are open with recent_open_prob
+  recent_open_prob: 0.60
+  settled_incurred_frac: [0.65, 1.0]     # [ASSUMPTION A1] incurred = claimed x U(...) for settled
+  open_reserve_frac: [0.70, 0.95]        # [ASSUMPTION A1] reserve for open claims
+  closure_days_after_dod: [7, 45]
+  repudiation_days_after_dod: [5, 30]
+  denial_days_after_intimation: [1, 10]
+  final_closure_after_decision: [0, 10]
+  tpa: {n: 8, label_prefix: "TPA_"}      # [ASSUMPTION A21] neutral labels (real TPA / bank names not used)
+  bank: {n: 12, label_prefix: "BANK_"}
+  procedure_labels: {MED: MEDICAL MANAGEMENT, SURG: SURGICAL MANAGEMENT}   # [ASSUMPTION A18] real values unknown
+
+extensions:                        # [ASSUMPTION A19] child = follow-on claim, same member/policy/hospital/ICD
+  chain_len_probs: {1: 0.62, 2: 0.25, 3: 0.10, 4: 0.03}
+  skip_number_prob: 0.15           # D13: extension numbers can skip
+  gap_days: [0, 15]                # child doa = previous dod + gap
+  los: [1, 3]
+  amount_frac: [0.15, 0.60]        # child claimed = parent claimed x U(...)
+
+# ---------------------------------------------------------------- ICD subset (task 2)
+# Codes verified with simple-icd-10 (WHO ICD-10); descriptions are pulled from the package at run time.
+# weight, base_amount (INR), los_mean (days), proc are SYNTHETIC parameters. older=true -> more likely 40+.
+# I10 is not used: it has no 4-character subcode, and D22 says icd_level2 has 4 characters (open question Q8).
+icd_codes:
+  - {code: A01.0, weight: 4.0, base_amount: 35000,  los_mean: 4, proc: MED}
+  - {code: A09.9, weight: 7.0, base_amount: 28000,  los_mean: 3, proc: MED}
+  - {code: A41.9, weight: 1.0, base_amount: 180000, los_mean: 8, proc: MED}
+  - {code: B34.9, weight: 6.0, base_amount: 30000,  los_mean: 3, proc: MED}
+  - {code: C50.9, weight: 1.0, base_amount: 250000, los_mean: 5, proc: SURG, older: true}
+  - {code: C18.9, weight: 0.6, base_amount: 300000, los_mean: 7, proc: SURG, older: true}
+  - {code: D25.9, weight: 1.5, base_amount: 110000, los_mean: 3, proc: SURG}
+  - {code: D50.9, weight: 1.0, base_amount: 25000,  los_mean: 3, proc: MED}
+  - {code: E10.9, weight: 0.5, base_amount: 40000,  los_mean: 3, proc: MED}
+  - {code: E11.9, weight: 2.0, base_amount: 40000,  los_mean: 3, proc: MED, older: true}
+  - {code: E11.5, weight: 0.6, base_amount: 90000,  los_mean: 6, proc: MED, older: true}
+  - {code: E14.9, weight: 0.6, base_amount: 35000,  los_mean: 3, proc: MED, older: true}
+  - {code: E78.0, weight: 0.3, base_amount: 30000,  los_mean: 2, proc: MED, older: true}
+  - {code: E78.5, weight: 0.4, base_amount: 30000,  los_mean: 2, proc: MED, older: true}
+  - {code: G40.9, weight: 0.8, base_amount: 45000,  los_mean: 3, proc: MED}
+  - {code: G45.9, weight: 0.6, base_amount: 60000,  los_mean: 3, proc: MED, older: true}
+  - {code: H25.9, weight: 4.0, base_amount: 45000,  los_mean: 1, proc: SURG, older: true}
+  - {code: H26.9, weight: 1.5, base_amount: 40000,  los_mean: 1, proc: SURG, older: true}
+  - {code: H66.9, weight: 0.8, base_amount: 25000,  los_mean: 2, proc: MED}
+  - {code: I11.9, weight: 0.8, base_amount: 55000,  los_mean: 3, proc: MED, older: true}
+  - {code: I12.9, weight: 0.4, base_amount: 70000,  los_mean: 4, proc: MED, older: true}
+  - {code: I13.9, weight: 0.3, base_amount: 80000,  los_mean: 4, proc: MED, older: true}
+  - {code: I15.9, weight: 0.3, base_amount: 50000,  los_mean: 3, proc: MED, older: true}
+  - {code: I20.0, weight: 2.0, base_amount: 150000, los_mean: 4, proc: MED, older: true}
+  - {code: I21.9, weight: 1.5, base_amount: 300000, los_mean: 6, proc: SURG, older: true}
+  - {code: I25.1, weight: 1.5, base_amount: 250000, los_mean: 4, proc: SURG, older: true}
+  - {code: I48.9, weight: 0.5, base_amount: 90000,  los_mean: 4, proc: MED, older: true}
+  - {code: I50.9, weight: 0.8, base_amount: 120000, los_mean: 6, proc: MED, older: true}
+  - {code: I63.9, weight: 0.8, base_amount: 200000, los_mean: 8, proc: MED, older: true}
+  - {code: J06.9, weight: 3.0, base_amount: 22000,  los_mean: 2, proc: MED}
+  - {code: J18.9, weight: 4.0, base_amount: 75000,  los_mean: 5, proc: MED}
+  - {code: J32.9, weight: 1.0, base_amount: 60000,  los_mean: 2, proc: SURG}
+  - {code: J35.0, weight: 1.0, base_amount: 50000,  los_mean: 2, proc: SURG}
+  - {code: J44.1, weight: 1.0, base_amount: 80000,  los_mean: 5, proc: MED, older: true}
+  - {code: J45.9, weight: 1.2, base_amount: 40000,  los_mean: 3, proc: MED}
+  - {code: K29.7, weight: 3.0, base_amount: 30000,  los_mean: 2, proc: MED}
+  - {code: K35.8, weight: 2.5, base_amount: 90000,  los_mean: 3, proc: SURG}
+  - {code: K40.9, weight: 2.0, base_amount: 95000,  los_mean: 3, proc: SURG}
+  - {code: K60.3, weight: 1.2, base_amount: 70000,  los_mean: 2, proc: SURG}
+  - {code: K61.0, weight: 0.8, base_amount: 50000,  los_mean: 2, proc: SURG}
+  - {code: K64.9, weight: 1.5, base_amount: 60000,  los_mean: 2, proc: SURG}
+  - {code: K80.2, weight: 2.5, base_amount: 110000, los_mean: 3, proc: SURG}
+  - {code: K81.0, weight: 1.5, base_amount: 120000, los_mean: 4, proc: SURG}
+  - {code: K85.9, weight: 0.8, base_amount: 140000, los_mean: 6, proc: MED}
+  - {code: L02.4, weight: 0.8, base_amount: 30000,  los_mean: 3, proc: SURG}
+  - {code: L03.1, weight: 1.0, base_amount: 40000,  los_mean: 4, proc: MED}
+  - {code: M16.1, weight: 0.4, base_amount: 350000, los_mean: 6, proc: SURG, older: true}
+  - {code: M17.1, weight: 1.2, base_amount: 320000, los_mean: 5, proc: SURG, older: true}
+  - {code: M51.1, weight: 1.2, base_amount: 150000, los_mean: 5, proc: SURG}
+  - {code: N18.5, weight: 0.6, base_amount: 120000, los_mean: 6, proc: MED, older: true}
+  - {code: N20.0, weight: 2.5, base_amount: 85000,  los_mean: 3, proc: SURG}
+  - {code: N39.0, weight: 3.0, base_amount: 35000,  los_mean: 3, proc: MED}
+  - {code: R10.4, weight: 2.0, base_amount: 30000,  los_mean: 2, proc: MED}
+  - {code: R50.9, weight: 5.0, base_amount: 28000,  los_mean: 3, proc: MED}
+  - {code: S06.0, weight: 0.8, base_amount: 50000,  los_mean: 3, proc: MED}
+  - {code: S52.5, weight: 1.2, base_amount: 90000,  los_mean: 3, proc: SURG}
+  - {code: S72.0, weight: 0.8, base_amount: 250000, los_mean: 7, proc: SURG, older: true}
+  - {code: S82.2, weight: 0.8, base_amount: 180000, los_mean: 5, proc: SURG}
+chronic_families:                  # used by the non-disclosure logic (D18 member-level indicators)
+  diabetes_indicator: {block: E10-E14}
+  hypertension_indicator: {block: I10-I15}
+  hyperlipidemia_indicator: {level1: [E78]}
+
+# ---------------------------------------------------------------- planted scenarios (D24)
+planted:
+  agent_hospital_nexus:            # scenario 1
+    new_channel: Agency
+    business_type: fresh
+    n_claims: 26
+    doa_offset_days: [31, 60]
+    target_lift: 8.0               # agent's share of claims at H / city share at H
+    icd_codes: [A09.9, R50.9, A01.0, B34.9, K29.7, N39.0]
+    agent_volume_pct: [0.45, 0.70] # pick an agent whose policy count percentile is in this band
+    hospital_city_rank: [4, 10]    # pick a hospital ranked 4th-10th by claim volume in the agent's city
+    extra_fresh_policies: 18       # agent sells this many extra fresh policies (so the early claims have policies to sit on)
+  expensive_hospital:              # scenario 2
+    icd_block: K80-K87
+    cost_multiplier: 2.0           # cell median claimed / city-peer median
+    amount_sigma: 0.15
+    min_cell_claims: 14
+    hospital_city_rank: [4, 12]
+  non_disclosure:                  # scenario 3
+    n_claims: 30
+    doa_offset_days: [10, 45]
+    min_member_age: 35
+    business_types: [fresh, port]
+    codes:
+      diabetes_indicator: [E11.9, E14.9, E11.5, E10.9]
+      hypertension_indicator: [I11.9, I15.9, I12.9]
+  extension_chains:                # scenario 4
+    n_episodes: 10
+    n_extensions: [4, 6]
+    escalation: [1.15, 1.50]       # each child claimed = previous x U(...)
+    parent_codes: [K85.9, J18.9, I50.9, N18.5, A41.9, I63.9]
+  hierarchy_ambiguity:             # scenario 5 (D15): same (role, name) under two different bosses
+    - {new_channel: Agency, role: AM, column: area_manager}
+    - {new_channel: Agency, role: BM, column: branch_manager}

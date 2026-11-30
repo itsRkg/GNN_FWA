@@ -1,0 +1,14 @@
+# Core (src/) - must also pip-install on Databricks (bible §4). Python >= 3.9.
+pandas>=1.5
+numpy>=1.23
+pyyaml>=6.0
+faker==40.63.0          # pinned: names must be identical across runs/machines
+simple-icd-10==2.1.1    # pinned: ICD master is built from this package (WHO ICD-10)
+setuptools              # simple-icd-10 imports pkg_resources
+# Later blocks
+networkx>=3.0           # B2
+plotly>=5.0             # B4
+pyvis>=0.3              # B4
+matplotlib>=3.5         # PDF report charts
+reportlab>=3.6          # PDF report
+# Personal laptop only (B5): pip install streamlit

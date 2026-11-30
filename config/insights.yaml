@@ -1,0 +1,47 @@
+# Insight thresholds (B3). Simple, explainable rules; every number here is a tunable choice, not a fact.
+# Flags use only at_issuance / at_intimation fields (bible rule 8). Wording = "review signal", never "fraud".
+
+min_claims_ecr: 5             # show a node's early claim rate only if it has >= this many new-business claims
+ecr_days: 90                  # early-claim window used in roll-ups and the treemap
+
+lift:
+  min_agent_city_claims: 10   # agent needs >= 10 claims in the hospital's city
+  min_pair_claims: 5          # and >= 5 claims at the hospital
+  shrink_m: 1.0               # shrunk lift = (observed + m) / (expected + m)
+  flag_at: 3.0                # red flag when shrunk lift >= 3
+
+cost_index:
+  min_cell_claims: 10         # bible §8: >= 10 claims per hospital x ICD-block cell
+  flag_at: 1.5                # red flag when the hospital's median is >= 1.5x its city peers
+
+flags:
+  early_claim: {business_types: [fresh, port], max_days: 90}   # B6 #6: 60 -> 90, aligned with the early claim rate
+  non_disclosure:
+    max_days: 90
+    families:                 # ICD family -> member indicator (D18)
+      - {block: E10-E14, indicator: diabetes_indicator, label: diabetes}
+      - {block: I10-I15, indicator: hypertension_indicator, label: hypertension}
+      - {level1: E78, indicator: hyperlipidemia_indicator, label: lipids}
+  los_outlier_z: 3.0          # robust z-score of LOS within the ICD block
+  long_chain_min_extensions: 4
+
+business_type_labels:         # B6 #14: display labels (data values unchanged; real values mapped later)
+  fresh: New business
+  port: Port/rollover
+  renewal: Renewal
+
+flag_rules:                   # B6 #15: exact rule shown next to each signal (HTML + PDF). Keep in step with the thresholds above.
+  f_early_claim: New business or port/rollover policy, admitted within 90 days of policy start
+  f_non_disclosure: Diabetes / hypertension / lipid diagnosis within 90 days of start, and the member declared none of it
+  f_high_cost_hospital: The hospital's cost index for this diagnosis group is >= 1.5x its city peers (at least 10 claims)
+  f_agent_hospital: Seller-hospital pair with adjusted lift >= 3 (seller has >= 10 claims in the city and >= 5 at the hospital)
+  f_los_outlier: Stay far above the usual stay for the diagnosis group (robust z-score >= 3)
+  f_long_chain: Four or more extension claims on the same hospital stay
+
+flag_labels:
+  f_early_claim: Early claim on a new policy
+  f_non_disclosure: Chronic diagnosis soon after issue, not declared
+  f_high_cost_hospital: Hospital costs well above city peers for this diagnosis
+  f_agent_hospital: Agent's claims concentrated at this hospital
+  f_los_outlier: Unusually long stay for this diagnosis
+  f_long_chain: Long chain of extension claims

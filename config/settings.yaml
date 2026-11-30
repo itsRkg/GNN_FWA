@@ -1,0 +1,26 @@
+# Paths and seed. All paths are RELATIVE to the project root (the folder that holds src/ and config/).
+# On Databricks, set the environment variable GNN_FWA_ROOT to the project root if the code lives elsewhere.
+seed: 42
+source: synthetic          # which raw folder the cleaning reads: synthetic -> data/synthetic, real -> data/real
+
+paths:
+  data_synthetic: data/synthetic        # generated CSVs + _planted_truth.json
+  data_reference: data/reference        # reference masters built by code (e.g. icd_master.csv)
+  data_real: data/real                  # real extracts later (not used yet)
+  data_processed: data/processed        # cleaned tables (B2) read by graph, insights, export
+  outputs: outputs                      # reports, graph.pkl, demo_static.html
+  output_tables: outputs/tables
+
+files:
+  policy_member_table: policy_member_table.csv
+  sourcing_table: sourcing_table.csv
+  claim_table: claim_table.csv
+  planted_truth: _planted_truth.json    # read ONLY by src/checks (bible rule 7)
+  icd_master: icd_master.csv
+  b1_sanity: b1_sanity.txt
+  graph: graph.pkl
+  b2_summary: b2_graph_summary.txt
+  b3_validation: b3_validation.txt
+  b3_stories: b3_stories.md
+  demo_html: demo_static.html
+  report_pdf: GNN_FWA_demo_report.pdf

@@ -1,0 +1,11 @@
+icd_block,icd_block_desc,claims,median_claimed,median_los,share %
+A00-A09,Intestinal infectious diseases,736,24066.0,3.0,12.3
+B25-B34,Other viral diseases,388,23517.5,3.0,6.5
+R50-R69,General symptoms and signs,345,21350.0,3.0,5.7
+K80-K87,"Disorders of gallbladder, biliary tract and pancreas",335,90662.0,4.0,5.6
+I20-I25,Ischaemic heart diseases,310,169549.5,5.0,5.2
+E10-E14,Diabetes mellitus,307,32513.0,3.0,5.1
+H25-H28,Disorders of lens,280,34966.0,1.0,4.7
+J09-J18,Influenza and pneumonia,274,57652.5,5.0,4.6
+I10-I15,Hypertensive diseases,235,47419.0,3.0,3.9
+K55-K64,Other diseases of intestines,228,49217.5,2.0,3.8

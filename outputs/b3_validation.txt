@@ -1,0 +1,10 @@
+B3 VALIDATION (planted stories found without the truth file)
+================================================================
+  [1] planted agent in top 3 by shrunk lift (min volume)         PASS  rank 1
+  [2] planted hospital in top 3 cost index for K80-K87           PASS  rank 1
+  [3] >= 80% of planted non-disclosure claims flagged            PASS  100% flagged
+  [4] planted chains in the top 10 by (extensions, escalation)   PASS  10/10
+  [5] both ambiguous names found                                 PASS  [('AM', 'PRIYA PRABHAKAR'), ('BM', 'PALLAVI KAKAR')]
+  no insight/export/app code reads the truth file                PASS  
+
+6/6 checks passed

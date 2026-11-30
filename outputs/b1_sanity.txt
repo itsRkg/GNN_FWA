@@ -1,0 +1,45 @@
+B1 SANITY REPORT  (synthetic data, seed 42)
+========================================================================
+Run time: 7.2 s
+
+1. ROW COUNTS vs CONFIG (target +/-10%)
+   policies              20000  target    20000  diff   +0.0%  OK
+   members               44438  target    44600  diff   -0.4%  OK
+   parent claims          6006  target     6000  diff   +0.1%  OK
+   extension claims       1500  target     1500  diff   +0.0%  OK
+   hospitals               249  target      250  diff   -0.4%  OK
+   intermediaries          750  target      750  diff   +0.0%  OK
+   rows: policy_member_table 44438, sourcing_table 20000, claim_table 7506
+
+2. FILL RATES (columns below 100%)
+   policy_member_table: all columns 100%
+   sourcing_table:      zonal_manager 59.5%, branch_manager 59.5%, branch_name 59.5%, branch_code 59.5%, advisor_code 67.5%, agency_partner_code 16.8%, agency_partner_name 16.8%
+   claim_table:         hospital_code 40.2%, rohinicode 85.5%, hospital_pincode 97.1%, repudiation_date 6.6%, denial_date 4.4%, finalclosuredate_date 87.9%
+
+3. PORTFOLIO METRICS
+   claim frequency: 135.2 parent claims per 1,000 members; 0.300 per policy
+   total premium: Rs 44.63 cr | mean premium per policy Rs 22313
+   claimed amount: median Rs 34726, mean Rs 60716 (all claims)
+   incurred (settled): median Rs 28360
+   ICR = sum incurred / sum premium = 74.9%   | claimed loss ratio = 102.1%
+   outcome mix: settled 76.9%, open 12.1%, repudiated 6.6%, denied 4.4%
+   ECR-k by business type (parent claims; share with doa - issue_date <= k days):
+      fresh    n= 2742  ECR-30   0.9%  ECR-90  21.2%  ECR-180  50.6%
+      port     n=  570  ECR-30   9.6%  ECR-90  26.7%  ECR-180  52.8%
+      renewal  n= 2694  ECR-30   8.3%  ECR-90  25.8%  ECR-180  52.7%
+   extensions: 1500 children on 974 parents (16.2% of parents); extension rate 0.250 children/parent; max chain 6
+
+4. PLANTED SCENARIOS (raw statistics)
+   [1] Agent-hospital nexus: agent AG662930, hospital ROH441080 (Delhi)
+       agent claims 34 (16 at H) | agent share at H 47.1% vs city share 5.8% -> lift 8.1x (target 8.0x)
+       agent ECR-90 on fresh policies 90.6% (n=32) vs all fresh 21.2%
+       volume ranks (must not be #1): agent #20 of 710 by claims, #115 by policies; hospital #2 of 38 in Delhi
+   [2] Expensive hospital ROH097815 (Mumbai), block K80-K87: n=14, median claimed Rs 201822 vs city peers Rs 100663 (n=80) -> ratio 2.00x (target 2.0x)
+       median LOS 4.0 vs peers 3.0 days; hospital volume rank #5 of 39 in Mumbai
+   [3] Possible non-disclosure: 30 claims, days since issue 10-44, ICD blocks ['E10-E14', 'I10-I15'], member indicators all 0: True
+       all claims matching the pattern in the full data: 30
+   [4] Extension chains: 10 episodes, lengths [6, 6, 5, 6, 5, 6, 4, 4, 4, 4], child amounts strictly escalating: True; background max chain 4
+   [5] Hierarchy ambiguity (same role+name, more than one boss):
+       AM Priya Prabhakar        bosses in sourcing_table: ['Tejas Shroff', 'Yash Soman']
+       BM Pallavi Kakar          bosses in sourcing_table: ['Alka Wable', 'Oviya Krishnan']
+       names with >1 boss in the whole sourcing_table: 2 (expected 2)

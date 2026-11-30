@@ -1,0 +1,7 @@
+signal,flag,claims,share of claims %
+Early claim on a new policy,f_early_claim,734,9.78
+"Chronic diagnosis soon after issue, not declared",f_non_disclosure,35,0.47
+Hospital costs well above city peers for this diagnosis,f_high_cost_hospital,121,1.61
+Agent's claims concentrated at this hospital,f_agent_hospital,21,0.28
+Unusually long stay for this diagnosis,f_los_outlier,128,1.71
+Long chain of extension claims,f_long_chain,175,2.33

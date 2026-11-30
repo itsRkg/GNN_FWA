@@ -1,0 +1,111 @@
+# Graph schema v0.1 (Session 6, 30 Nov 2026). v0 draft -> v0.1 changes:
+#   - health indicators are Member properties (D18); policy-level flags are derived
+#   - incurred_amount on Claim, tagged post_decision (D12)
+#   - SalesPerson key = (role, normalised name) with per-channel role chains (D14, D23)
+#   - current_supervisor_* and advisor_code are properties of the Agent SalesPerson (A4, D20)
+# B6 (1 Dec 2026): no Intermediary / Partner node types. The agent is a SalesPerson (role Agent, key = agent_code);
+#   any SalesPerson can sell, so SOURCED goes SalesPerson -> Policy. Agent -> SM is a REPORTS_TO step. ped_flag is member-level.
+#   - "target columns" dropped (D21); column names from the photos (A22): finalclosuredate_date, policy_issue_date, zone
+#
+# The builder (src/graph/build.py) is generic: each node type = one processed table + key column + properties;
+# each edge type = one table + (from type, from column) + (to type, to column). Rows with an empty key are skipped.
+# Adding a property = one line here + rebuild. Processed tables come from src/clean/pipeline.py.
+# available_at: at_issuance | at_intimation | post_decision | derived   (D6; bible rule 8)
+
+version: "0.1"
+
+hierarchy:            # top -> bottom; [role, column]. SalesPerson key = "<role>|<NORMALISED NAME>"
+  Agency:       [[ZM, zonal_manager], [RM, regional_manager], [AM, area_manager], [BM, branch_manager], [SM, current_rm_name]]
+  Axis BB:      [[RSM, regional_manager], [ASM, area_manager], [SM, current_rm_name]]     # D23
+  HDFC BB:      [[RSM, regional_manager], [ASM, area_manager], [SM, current_rm_name]]     # D23
+  Private Bank: [[RM, regional_manager], [AM, area_manager], [SM, current_rm_name]]       # photo: no RSM/ASM label
+
+nodes:
+  Channel:      {table: policies, key: new_channel}
+  SubChannel:   {table: policies, key: sub_channel, properties: {new_channel: at_issuance}}
+  SalesPerson:                        # every person in the sales chain incl. the agent (D2); role says the level
+    table: sales_people
+    key: sp_key                       # "<role>|<NORMALISED NAME>" for managers, "Agent|<agent_code>" for agents
+    properties: {role: at_issuance, name: at_issuance, sub_channel: at_issuance, code: at_issuance,
+                 advisor_code: at_issuance, fls_name: at_issuance,
+                 current_supervisor_name: at_issuance, current_supervisor_code: at_issuance}
+  Branch:       {table: policies, key: branch_code, properties: {branch_name: at_issuance}}
+  Policy:
+    table: policies
+    key: policy_number
+    properties:
+      issue_date: at_issuance
+      business_type: at_issuance
+      premium: at_issuance
+      total_members: at_issuance
+      si_bucket: at_issuance
+      max_age: at_issuance
+      pa_rider_indicator: at_issuance
+      auto_debit_indicator: at_issuance
+      product_name: at_issuance
+      plan_name: at_issuance
+      policy_variant: at_issuance
+      zone: at_issuance
+      state_name: at_issuance
+      city_name: at_issuance
+      new_channel: at_issuance
+      sub_channel: at_issuance
+      business_category: at_issuance
+      distribution_channel: at_issuance
+      any_chronic: derived            # any member with chronic_indicator = 1 (D18)
+  Member:
+    table: members
+    key: member_id
+    properties: {ped_flag: at_issuance, chronic_indicator: at_issuance, diabetes_indicator: at_issuance,
+                 hypertension_indicator: at_issuance, hyperlipidemia_indicator: at_issuance}
+  Hospital:
+    table: hospitals
+    key: hospital_key                 # D4 + co-occurrence resolution (src/clean/hospital.py)
+    properties: {hospital_name: at_intimation, hospital_city: at_intimation, hospital_state: at_intimation,
+                 hospital_pincode: at_intimation, rohinicode: at_intimation, hospital_code: at_intimation,
+                 n_name_variants: derived}
+  ICD:          {table: icd_nodes, key: icd_key, properties: {level: derived, code: derived, desc: derived}}
+  Claim:
+    table: claims
+    key: claim_id
+    properties:
+      claim_intimation_date: at_intimation
+      doa: at_intimation
+      dod: at_intimation
+      claimed_amount: at_intimation
+      procedure_description: at_intimation
+      patient_age: at_intimation
+      bank_name: at_intimation
+      tpa_name: at_intimation
+      is_child: derived
+      ext_no: derived
+      orphan: derived
+      los_days: derived
+      days_since_inception: derived
+      intimation_lag_days: derived
+      early_30: derived
+      early_90: derived
+      early_180: derived
+      incurred_amount: post_decision
+      repudiation_date: post_decision
+      denial_date: post_decision
+      lastaction_date: post_decision
+      finalclosuredate_date: post_decision
+      claim_status: post_decision     # derived from the post_decision dates
+
+edges:
+  - {type: PART_OF,       table: policies,      from: [SubChannel, sub_channel],   to: [Channel, new_channel]}
+  - {type: CONTAINS,      table: hierarchy_top, from: [SubChannel, sub_channel],   to: [SalesPerson, sp_key]}
+  - {type: REPORTS_TO,    table: hierarchy,     from: [SalesPerson, sp_key],       to: [SalesPerson, boss_key]}
+  - {type: MANAGES,       table: policies,      from: [SalesPerson, bm_key],       to: [Branch, branch_code]}
+  - {type: SOURCED,       table: policies,      from: [SalesPerson, seller_key],   to: [Policy, policy_number], properties: [noc_policy_issue_date]}
+  - {type: COVERS,        table: members,       from: [Policy, policy_number],     to: [Member, member_id]}
+  - {type: UNDER_POLICY,  table: claims,        from: [Claim, claim_id],           to: [Policy, policy_number]}   # A2
+  - {type: FOR_MEMBER,    table: claims,        from: [Claim, claim_id],           to: [Member, member_id]}       # D17
+  - {type: AT_HOSPITAL,   table: claims,        from: [Claim, claim_id],           to: [Hospital, hospital_key]}
+  - {type: HAS_DIAGNOSIS, table: claims,        from: [Claim, claim_id],           to: [ICD, icd_level2]}         # most specific level
+  - {type: EXTENSION_OF,  table: claims,        from: [Claim, claim_id],           to: [Claim, parent_claim_id]}  # D13
+  - {type: PARENT,        table: icd_edges,     from: [ICD, child],                to: [ICD, parent]}
+
+projections:          # derived relations, no new data (src/graph/projections.py)
+  - {type: AGENT_HOSPITAL, from: SalesPerson, to: Hospital, weight: n_claims, extra: [claimed_sum]}   # seller -> hospital

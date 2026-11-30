@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Generated data (recreate with: python notebooks/run_all.py)
+data/synthetic/*
+!data/synthetic/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Large build artifacts (regenerable)
+outputs/graph.pkl
+outputs/demo_static.html
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

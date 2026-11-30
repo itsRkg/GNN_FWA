@@ -1,0 +1,8 @@
+check,count,detail
+Hierarchy names under more than one boss,2,AM PRIYA PRABHAKAR -> TEJAS SHROFF / YASH SOMAN; BM PALLAVI KAKAR -> ALKA WABLE / OVIYA KRISHNAN
+Extension claims whose parent is missing (orphans),0,
+Claim rows with ROHINI code on the row,6419,85.5%
+Claim rows linked to ROHINI via hospital code / name,1060,
+Claim rows that could not be linked to a ROHINI code,27,23 extra hospital records created
+Hospital name spellings (distinct raw names / hospitals),535,244 hospitals
+Claim rows with hospital_code filled,3014,40.2%

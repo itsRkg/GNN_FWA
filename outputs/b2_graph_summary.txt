@@ -1,0 +1,84 @@
+B2 GRAPH SUMMARY (synthetic data)
+============================================================
+clean + build: 8.1 s | 73623 nodes, 101983 edges | schema v0.1
+
+Nodes by type:
+Member         44438
+Policy         20000
+Claim           7506
+SalesPerson     1149
+Hospital         267
+ICD              166
+Branch            90
+SubChannel         4
+Channel            3
+
+Edges by type:
+COVERS            44438
+SOURCED           20000
+FOR_MEMBER         7506
+UNDER_POLICY       7506
+AT_HOSPITAL        7506
+HAS_DIAGNOSIS      7506
+AGENT_HOSPITAL     4625
+EXTENSION_OF       1500
+REPORTS_TO         1139
+PARENT              151
+MANAGES              90
+CONTAINS             12
+PART_OF               4
+
+Cleaning report: {'invalid_claim_ids': 0, 'orphan_children': 0, 'icd_format_issues': {'icd_level2': 0, 'icd_level1': 0, 'icd_block': 0, 'icd_chapter': 0, 'level2_not_under_level1': 0}, 'hospital_key_method': {'rohini': 6419, 'via_name': 610, 'via_code': 450, 'name_only': 26, 'code_only': 1}}
+
+Planted agent 2-hop ego-graph (SalesPerson:Agent|AG662930): 162 nodes -> {'Member': 78, 'Policy': 43, 'Claim': 37, 'SalesPerson': 4}
+Sourcing chain of Policy:P12066183:
+  Policy:P12066183
+  <- SalesPerson:Agent|AG662930
+  <- SalesPerson:SM|ISAAC PATIL
+  <- SalesPerson:BM|AADI NAIK
+  <- SalesPerson:AM|NEEL ZACHARIA
+  <- SalesPerson:RM|MICHAEL PRAKASH
+  <- SalesPerson:ZM|SHAURYA LOKE
+  <- SubChannel:Agency
+  <- Channel:Agency
+
+Hierarchy ambiguities: [
+ {
+  "node": "SalesPerson:AM|PRIYA PRABHAKAR",
+  "role": "AM",
+  "name": "PRIYA PRABHAKAR",
+  "bosses": [
+   "SalesPerson:RM|TEJAS SHROFF",
+   "SalesPerson:RM|YASH SOMAN"
+  ]
+ },
+ {
+  "node": "SalesPerson:BM|PALLAVI KAKAR",
+  "role": "BM",
+  "name": "PALLAVI KAKAR",
+  "bosses": [
+   "SalesPerson:AM|ALKA WABLE",
+   "SalesPerson:AM|OVIYA KRISHNAN"
+  ]
+ }
+]
+
+CHECKS
+  parse 'C1009882'                                             PASS
+  parse ' c1009882 '                                           PASS
+  parse '1009882 / 3'                                          PASS
+  parse 'C1009882/1'                                           PASS
+  parse 'ABC' invalid                                          PASS
+  normalise_name                                               PASS
+  hospital name variants collapse                              PASS
+  hospital key priority + resolution                           PASS
+  clean + build < 60 s (8.1 s)                                 PASS
+  every claim has Policy, Member, Hospital, ICD edges          PASS
+  COVERS degree = total_members                                PASS
+  every EXTENSION_OF target exists or is flagged orphan        PASS
+  no edges skipped for missing nodes (except orphans)          PASS
+  planted agent 2-hop ego-graph has policies and claims        PASS
+  sourcing chain walks to a Channel                            PASS
+  hierarchy_ambiguities() = exactly the 2 planted names        PASS
+
+16/16 checks passed

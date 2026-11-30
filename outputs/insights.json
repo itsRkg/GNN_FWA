@@ -1,0 +1,429 @@
+{
+ "agent": {
+  "agent_code": "AG662930",
+  "agent_name": "Kiaan Basu",
+  "sub_channel": "Agency",
+  "branch": "Delhi Branch 18",
+  "policies": 43,
+  "new_business_policies": 31,
+  "premium": 763703.0,
+  "claims": 34,
+  "LR %": 145.7,
+  "nb_early_claim_rate": 90.6,
+  "peer_nb_early_claim_rate": 16.7,
+  "peer_group": "same branch",
+  "top_hospitals": [
+   {
+    "hospital": "BEDI HOSPITAL",
+    "city": "Delhi",
+    "claims": 16,
+    "agent_share %": 47.1,
+    "city_share %": 5.8,
+    "lift": 8.12
+   },
+   {
+    "hospital": "SHANKAR SUPERSPECIALITY HOSPITAL",
+    "city": "Delhi",
+    "claims": 2,
+    "agent_share %": 5.9,
+    "city_share %": 2.6,
+    "lift": 2.26
+   },
+   {
+    "hospital": "WADHWA SUPERSPECIALITY HOSPITAL",
+    "city": "Delhi",
+    "claims": 1,
+    "agent_share %": 2.9,
+    "city_share %": 1.8,
+    "lift": 1.66
+   },
+   {
+    "hospital": "BUCH HOSPITAL",
+    "city": "Delhi",
+    "claims": 3,
+    "agent_share %": 8.8,
+    "city_share %": 6.7,
+    "lift": 1.31
+   },
+   {
+    "hospital": "NARAYANAN MEMORIAL HOSPITAL",
+    "city": "Delhi",
+    "claims": 1,
+    "agent_share %": 2.9,
+    "city_share %": 2.0,
+    "lift": 1.46
+   }
+  ],
+  "flagged_claims": 29
+ },
+ "agent_hospital": {
+  "agent_code": "AG662930",
+  "hospital_city": "Delhi",
+  "hospital_key": "ROH441080",
+  "n_pair": 16,
+  "n_agent_city": 34,
+  "n_hosp": 49,
+  "n_city": 846,
+  "agent_share %": 47.1,
+  "city_share %": 5.8,
+  "lift": 8.12,
+  "expected": 1.97,
+  "lift_shrunk": 5.73,
+  "eligible": true
+ },
+ "agent_chain": [
+  "Agent AG662930 (Kiaan Basu)",
+  "SM ISAAC PATIL",
+  "BM AADI NAIK",
+  "AM NEEL ZACHARIA",
+  "RM MICHAEL PRAKASH",
+  "ZM SHAURYA LOKE",
+  "SubChannel Agency",
+  "Channel Agency"
+ ],
+ "hospital": {
+  "hospital_key": "ROH097815",
+  "name": "CHAR MEMORIAL HOSPITAL",
+  "city": "Mumbai",
+  "rohinicode": "ROH097815",
+  "claims": 61,
+  "claimed": 5900615.0,
+  "deduction %": 13.1,
+  "cost_index_cells": [
+   {
+    "icd_block": "K80-K87",
+    "n": 14,
+    "median_claimed": 201822.5,
+    "peer_median_claimed": 100663.0,
+    "cost_index": 2.0,
+    "median_los": 4.0,
+    "peer_median_los": 3.0
+   }
+  ],
+  "top_blocks": {
+   "K80-K87": 14,
+   "A00-A09": 7,
+   "E10-E14": 6,
+   "R50-R69": 5,
+   "H25-H28": 5
+  },
+  "top_feeding_agents": {
+   "AG111157": 2,
+   "AG365851": 2,
+   "AG261269": 2,
+   "AG977131": 2,
+   "AG882182": 2
+  }
+ },
+ "hospital_cell": {
+  "hospital_city": "Mumbai",
+  "icd_block": "K80-K87",
+  "hospital_key": "ROH097815",
+  "n": 14,
+  "median_claimed": 201822.5,
+  "median_los": 4.0,
+  "peer_n": 80,
+  "peer_median_claimed": 100663.0,
+  "peer_median_los": 3.0,
+  "cost_index": 2.0
+ },
+ "claims": [
+  {
+   "claim_id": "C6181304",
+   "policy_number": "P48740491",
+   "business_type": "New business",
+   "issue_date": "2024-04-30",
+   "doa": "2024-05-21",
+   "dod": "2024-05-25",
+   "days_since_issue": 21,
+   "intimation_lag_days": 2,
+   "icd": "IV Endocrine, nutritional and metabolic diseases > E10-E14 > E119 Type 2 diabetes mellitus without complications",
+   "los_days": 4,
+   "block_median_los": 3.0,
+   "claimed_amount": 75096.0,
+   "city_block_median": 34456.0,
+   "cost_vs_city %": 218.0,
+   "hospital": "TOOR NURSING HOME, Mumbai",
+   "hospital_cost_index_for_block": 1.88,
+   "member_declared": {
+    "ped_flag": 0,
+    "chronic_indicator": 0,
+    "diabetes_indicator": 0,
+    "hypertension_indicator": 0,
+    "hyperlipidemia_indicator": 0
+   },
+   "patient_age": 56,
+   "earlier_claims_of_member": 0,
+   "episode": [
+    {
+     "claim_id": "C6181304",
+     "doa": "2024-05-21",
+     "claimed": 75096.0
+    }
+   ],
+   "sourcing_chain": [
+    "Agent AG882182 (Fitan Loyal)",
+    "SM SUDIKSHA MADAN",
+    "ASM YAGNESH MOHAN",
+    "RSM TIMOTHY RAVEL",
+    "SubChannel Axis BB",
+    "Channel Channel Wise"
+   ],
+   "signals": [
+    "Early claim on a new policy",
+    "Chronic diagnosis soon after issue, not declared",
+    "Hospital costs well above city peers for this diagnosis"
+   ],
+   "signal_score": 3
+  },
+  {
+   "claim_id": "C9992845",
+   "policy_number": "P76951945",
+   "business_type": "New business",
+   "issue_date": "2024-02-14",
+   "doa": "2024-03-25",
+   "dod": "2024-04-02",
+   "days_since_issue": 40,
+   "intimation_lag_days": 2,
+   "icd": "IV Endocrine, nutritional and metabolic diseases > E10-E14 > E115 Type 2 diabetes mellitus with peripheral circulatory complications",
+   "los_days": 8,
+   "block_median_los": 3.0,
+   "claimed_amount": 55781.0,
+   "city_block_median": 37407.0,
+   "cost_vs_city %": 149.0,
+   "hospital": "PILLAI MULTISPECIALITY HOSPITAL, Delhi",
+   "hospital_cost_index_for_block": null,
+   "member_declared": {
+    "ped_flag": 0,
+    "chronic_indicator": 0,
+    "diabetes_indicator": 0,
+    "hypertension_indicator": 0,
+    "hyperlipidemia_indicator": 0
+   },
+   "patient_age": 41,
+   "earlier_claims_of_member": 0,
+   "episode": [
+    {
+     "claim_id": "C9992845",
+     "doa": "2024-03-25",
+     "claimed": 55781.0
+    }
+   ],
+   "sourcing_chain": [
+    "Agent AG776121 (Ishanvi Bir)",
+    "SM YASHICA ISSAC",
+    "BM PRANAV TRIPATHI",
+    "AM ZAYAN APTE",
+    "RM EKBAL GARG",
+    "ZM SHAURYA LOKE",
+    "SubChannel Agency",
+    "Channel Agency"
+   ],
+   "signals": [
+    "Early claim on a new policy",
+    "Chronic diagnosis soon after issue, not declared",
+    "Unusually long stay for this diagnosis"
+   ],
+   "signal_score": 3
+  },
+  {
+   "claim_id": "C1792247",
+   "policy_number": "P40353814",
+   "business_type": "Renewal",
+   "issue_date": "2024-01-05",
+   "doa": "2024-06-09",
+   "dod": "2024-06-13",
+   "days_since_issue": 156,
+   "intimation_lag_days": 0,
+   "icd": "I Certain infectious and parasitic diseases > A00-A09 > A099 Gastroenteritis and colitis of unspecified origin",
+   "los_days": 4,
+   "block_median_los": 3.0,
+   "claimed_amount": 37326.0,
+   "city_block_median": 26738.0,
+   "cost_vs_city %": 140.0,
+   "hospital": "MOHANTY MEMORIAL HOSPITAL, Delhi",
+   "hospital_cost_index_for_block": null,
+   "member_declared": {
+    "ped_flag": 0,
+    "chronic_indicator": 0,
+    "diabetes_indicator": 0,
+    "hypertension_indicator": 0,
+    "hyperlipidemia_indicator": 0
+   },
+   "patient_age": 21,
+   "earlier_claims_of_member": 0,
+   "episode": [
+    {
+     "claim_id": "C1792247",
+     "doa": "2024-06-09",
+     "claimed": 37326.0
+    },
+    {
+     "claim_id": "1792247/1",
+     "doa": "2024-06-21",
+     "claimed": 15214.0
+    }
+   ],
+   "sourcing_chain": [
+    "Agent AG430018 (Matthew Pai)",
+    "SM ISHAAN BHATTACHARYYA",
+    "ASM UPASNA SRINIVAS",
+    "RSM ADVIK MANE",
+    "SubChannel Axis BB",
+    "Channel Channel Wise"
+   ],
+   "signals": [],
+   "signal_score": 0
+  }
+ ],
+ "policy": {
+  "policy_number": "P48740491",
+  "issue_date": "2024-04-30",
+  "business_type": "fresh",
+  "product": "PRODUCT_A / PLAN_3 / VARIANT_X",
+  "si_bucket": "10-15L",
+  "members": 1,
+  "max_age": 56,
+  "premium": 22797.0,
+  "city": "Mumbai",
+  "members_with_declared_chronic": 0,
+  "claims": 1,
+  "claimed": 75096.0,
+  "sourcing_chain": [
+   "Agent AG882182 (Fitan Loyal)",
+   "SM SUDIKSHA MADAN",
+   "ASM YAGNESH MOHAN",
+   "RSM TIMOTHY RAVEL",
+   "SubChannel Axis BB",
+   "Channel Channel Wise"
+  ]
+ },
+ "chain": {
+  "claim_id": "C7762682",
+  "policy_number": "P44020550",
+  "business_type": "Renewal",
+  "issue_date": "2025-07-04",
+  "doa": "2025-08-01",
+  "dod": "2025-08-12",
+  "days_since_issue": 28,
+  "intimation_lag_days": 0,
+  "icd": "IX Diseases of the circulatory system > I30-I52 > I509 Heart failure, unspecified",
+  "los_days": 11,
+  "block_median_los": 5.0,
+  "claimed_amount": 292195.0,
+  "city_block_median": 90605.0,
+  "cost_vs_city %": 322.0,
+  "hospital": "DUBE SUPERSPECIALITY HOSPITAL, Pune",
+  "hospital_cost_index_for_block": null,
+  "member_declared": {
+   "ped_flag": 0,
+   "chronic_indicator": 0,
+   "diabetes_indicator": 0,
+   "hypertension_indicator": 0,
+   "hyperlipidemia_indicator": 0
+  },
+  "patient_age": 71,
+  "earlier_claims_of_member": 0,
+  "episode": [
+   {
+    "claim_id": "C7762682",
+    "doa": "2025-08-01",
+    "claimed": 292195.0
+   },
+   {
+    "claim_id": "7762682/1",
+    "doa": "2025-08-20",
+    "claimed": 357817.0
+   },
+   {
+    "claim_id": "7762682/2",
+    "doa": "2025-08-29",
+    "claimed": 507524.0
+   },
+   {
+    "claim_id": "7762682/3",
+    "doa": "2025-09-05",
+    "claimed": 720934.0
+   },
+   {
+    "claim_id": "7762682/4",
+    "doa": "2025-09-10",
+    "claimed": 1056367.0
+   },
+   {
+    "claim_id": "7762682/6",
+    "doa": "2025-09-18",
+    "claimed": 1476818.0
+   },
+   {
+    "claim_id": "7762682/7",
+    "doa": "2025-09-23",
+    "claimed": 2111482.0
+   }
+  ],
+  "sourcing_chain": [
+   "Agent AG886268 (Farhan Prakash)",
+   "SM WARDA NAIR",
+   "BM UCCHAL RAGHAVAN",
+   "AM RAJATA LOYAL",
+   "RM TEJAS SHROFF",
+   "ZM ARYAN BATRA",
+   "SubChannel Agency",
+   "Channel Agency"
+  ],
+  "signals": [
+   "Long chain of extension claims"
+  ],
+  "signal_score": 1
+ },
+ "hierarchy_ambiguities": [
+  {
+   "node": "SalesPerson:AM|PRIYA PRABHAKAR",
+   "role": "AM",
+   "name": "PRIYA PRABHAKAR",
+   "bosses": [
+    "SalesPerson:RM|TEJAS SHROFF",
+    "SalesPerson:RM|YASH SOMAN"
+   ]
+  },
+  {
+   "node": "SalesPerson:BM|PALLAVI KAKAR",
+   "role": "BM",
+   "name": "PALLAVI KAKAR",
+   "bosses": [
+    "SalesPerson:AM|ALKA WABLE",
+    "SalesPerson:AM|OVIYA KRISHNAN"
+   ]
+  }
+ ],
+ "graph": {
+  "nodes": 73623,
+  "edges": 101983,
+  "node_types": {
+   "Member": 44438,
+   "Policy": 20000,
+   "Claim": 7506,
+   "SalesPerson": 1149,
+   "Hospital": 267,
+   "ICD": 166,
+   "Branch": 90,
+   "SubChannel": 4,
+   "Channel": 3
+  },
+  "edge_types": {
+   "COVERS": 44438,
+   "SOURCED": 20000,
+   "FOR_MEMBER": 7506,
+   "UNDER_POLICY": 7506,
+   "AT_HOSPITAL": 7506,
+   "HAS_DIAGNOSIS": 7506,
+   "AGENT_HOSPITAL": 4625,
+   "EXTENSION_OF": 1500,
+   "REPORTS_TO": 1139,
+   "PARENT": 151,
+   "MANAGES": 90,
+   "CONTAINS": 12,
+   "PART_OF": 4
+  }
+ }
+}
