@@ -1,13 +1,15 @@
 # 00 · PROJECT BIBLE — read this first, every session
 
 Project: **GNN_FWA** — graph analytics (and later GNNs) for Fraud, Waste & Abuse in health insurance.
-Owner: Risheek. Last updated: **1 Dec 2026 (Session 7, B6 review)**.
+Owner: Risheek. Last updated: **1 Dec 2026 (Session 8, new direction after the manager meeting)**.
 
 This file holds the rules for how we work, the decisions in force, and where to find things. If anything in `docs/01`–`05` or `config/graph_schema_v0.yaml` conflicts with §5 or §6 here, **this file wins** until those docs are updated.
 
 ---
 
 ## 1. What we are building right now
+
+> **Direction change (1 Dec 2026, after the manager meeting):** the main goal is now a **supervised claim-level FWA classifier with reasons** on real data in Databricks, which must beat the current claims model (~65% "accuracy", metric to confirm). Hospital / agent identification is secondary; clustering and soft signals are welcome. Tech plan: `docs/06_tech_requirements.md`. Proposed decisions D28–D32 in §5.3. The demo description below is kept for history.
 
 A **manager demo** that shows the scope and utility of connecting policy, sourcing-hierarchy and claim data into one graph. It runs on **synthetic data with our real column names** and shows label-free stories: hierarchy explorer, agent–hospital nexus, claim 360, hospital 360, data-quality flags.
 
@@ -57,7 +59,7 @@ The local folder `C:\Users\rishe\GNN_FWA` is the **source of truth**. The claude
 
 | Where | What runs there | Constraints |
 |---|---|---|
-| **Office (Databricks notebook)** | Later: real data. Must be able to run generate → clean → graph → insights → static HTML | Only `pip install`-able libraries. **No Neo4j.** |
+| **Office (Databricks notebook)** | Later: real data. Must be able to run generate → clean → graph → insights → static HTML, and the models | Own cluster (no ML runtime). Install only the pinned set in `requirements/` (`docs/06` §8). First run `notebooks/00_env_check.py`. **No Neo4j.** |
 | **Office laptop** | Opens the meeting HTML | **Only HTML files** can be opened → single self-contained file, **no CDN / internet needed** |
 | **Personal laptop** | Everything, plus the Streamlit app | — |
 
@@ -110,6 +112,16 @@ The local folder `C:\Users\rishe\GNN_FWA` is the **source of truth**. The claude
 | D26 | Insights | Kept **simple and explainable**: thresholds in `config/insights.yaml`; six rule-based review signals, signal score = count; lift shrunk toward 1; cost index only on cells with ≥ 10 claims; flags use no `post_decision` field |
 | D27 | B6 wording (1 Dec 2026) | Firm terms: **Loss ratio** (not ICR; = incurred / written premium), **Early claim rate** (not ECR), **New business** (= fresh; port shown as **Port/rollover**, separate), **Number of claims** (one per hospital stay; extensions noted separately). Early-claim signal uses **90 days**. HTML demo = 5 tabs (treemap, data quality, how it grows, roadmap removed); PDF p5 = roadmap + asks only. Full list: `docs/b6_change_log.md` |
 
+
+### 5.3 Proposed in Session 8 (1 Dec 2026) — pending user confirmation
+| # | Topic | Decision |
+|---|---|---|
+| D28 | Goal | Supervised claim-level fraud classification with per-claim reasons; beat the current ~65% model on the **same test claims and metric** (T1). Hospital/agent scoring = roll-up of claim scores unless node labels exist (T9) |
+| D29 | Graph store | **No graph database.** Graph = node/edge **Delta tables in Unity Catalog**, loaded in memory as PyG `HeteroData` / NetworkX / GraphFrames. All data stays in the Databricks workspace (IRDAI localisation, no new servers) |
+| D30 | Stack | **Our own cluster, no ML runtime assumed.** Baseline Databricks Runtime **18 LTS** (Spark 4.1.0, Python 3.12.3), CPU, **dedicated** access mode. Every library pinned in `requirements/requirements-gnnfwa.txt`, installed with `-c requirements/runtime-dbr18lts-constraints.txt` (never change runtime packages). Key pins: torch 2.9.0+cpu, torch_geometric 2.8.1, pyg_lib 0.7.0+pt29cpu (**required**, not on PyPI), captum 0.9.0, lightgbm 4.6.0, **xgboost-cpu** 3.1.1, shap 0.49.1, networkx 3.4.2, GraphFrames 0.12.3 (Maven + graphframes-py), mlflow-skinny 3.8.1. Tested 11/11 in a replica (`docs/06` §9). Avoid GPL (igraph, leidenalg), DGL, PyGOD |
+| D31 | Model ladder | M0 rebuild current model → M1 GBDT → M2 GBDT + time-correct graph features → M3 hetero GNN (PyG, CPU) → M4 hybrid. GNN must beat M2 |
+| D32 | Reasons & eval | Reasons = SHAP top features as fixed templates + graph evidence + Captum attributions for the GNN; stored with score and model version. Time-based split; graph/label features computed only from claims decided before the scoring date; PR-AUC + precision/recall at investigator capacity |
+
 ---
 
 ## 6. Assumptions in force (synthetic data only — verify on real data)
@@ -138,6 +150,7 @@ The local folder `C:\Users\rishe\GNN_FWA` is the **source of truth**. The claude
 | A20 | `icd_chapter` = roman numeral (`XI`); when ICD blocks are nested (e.g. `C50-C50` inside `C00-C75`) `icd_block` = the **innermost** block | ICD tree | User (Q7) |
 | A21 | TPA, bank, product, plan and variant values are neutral labels (`TPA_01`, `BANK_04`, `PRODUCT_A`) | Don't fake real names | — |
 | A22 | Column names: taken from the feature photos where they show snake_case (e.g. `finalclosuredate_date`, `policy_issue_date`, `zone`, `rohinicode`); otherwise the YAML snake_case names (A5) | Real names where known | User |
+| A24 | The current model's "65% accuracy" is probably **recall on fraud labels** (user's guess, 1 Dec 2026). Compare models on recall at the **same number of flagged claims** + precision + PR-AUC (`docs/07` §3.1) | Fair baseline comparison | Current model owner (T1) |
 | A23 | Insight thresholds (60-day early claim, 90-day non-disclosure window, cost index ≥ 1.5, shrunk lift ≥ 3, LOS z ≥ 3, ≥ 4 extensions) are tunable choices, not business rules | Simple review signals | Claims/investigation SME |
 
 ---
@@ -155,6 +168,9 @@ The local folder `C:\Users\rishe\GNN_FWA` is the **source of truth**. The claude
 | Metric definitions (ECR, lift, cost index, …) | `docs/03_insights_catalog.md` §2 |
 | Insight panels per screen | `docs/03_insights_catalog.md` §3 |
 | GNN roadmap and why | `docs/04_modelling_path.md` |
+| Signals → insights/features/reasons; M2/M3/M4 build, batching, training setup; build blocks R0–R6 | `docs/07_model_build_blueprint.md` |
+| Tech requirements v1: pinned versions, licences, install routes, future experiments, fallbacks | `docs/06_tech_requirements.md` + `requirements/` |
+| Cluster environment check (11 PASS/FAIL checks) | `notebooks/00_env_check.py` |
 | Industry and literature context | `docs/05_literature_and_industry.md`, `plan.md` |
 | Machine-readable schema | `config/graph_schema_v0.yaml` (→ v0.1 in B2) |
 | Synthetic sizes and scenario parameters | `config/synthetic.yaml` (B1; also holds the ICD code list) |
@@ -238,6 +254,7 @@ requirements.txt   ✅ (faker and simple-icd-10 pinned for identical output)
 ## 11. Don'ts
 
 - Don't add Neo4j, PyTorch, PyG or a database for the demo.
+- On the cluster: don't `pip install torch` without the CPU index, don't install plain `xgboost` (pulls an NVIDIA proprietary package; use `xgboost-cpu`), don't install without the runtime constraints file, don't add a library without the `docs/06` §10 checklist.
 - Don't read `_planted_truth.json` outside `src/checks/`.
 - Don't use `post_decision` fields as scoring inputs.
 - Don't load JS from a CDN in the static HTML.

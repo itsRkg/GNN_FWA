@@ -4,6 +4,50 @@ Read `00_BIBLE.md` first, then the top entry here. Add a new entry at the top at
 
 ---
 
+## Session 8 (cont., 1 Dec 2026, afternoon) — docs/06 v1: verified, tested tech requirements
+
+### Done
+- User: we use **our own Databricks cluster** (install libraries ourselves) → no ML runtime assumed. Wants exact versions, which models use what, future experiments covered, no hallucination, no tech blockers later.
+- Verified from official pages: latest LTS = **Runtime 18 LTS** (Spark 4.1.0, Python 3.12.3, EoS 10 Jun 2029); **19 is not LTS** (v0 was wrong to cite 19). Pulled 18 LTS preinstalled package versions and 18 LTS ML bundled versions.
+- Built a replica (Python 3.12.3 + runtime package versions + our pins + local Spark 4.1.0/Java 21): **`notebooks/00_env_check.py` 11/11 PASS**; existing `run_all.py` B1 29/29, B2 16/16, B3 6/6, HTML + PDF, no warnings; offline wheel-bundle install (117 wheels, 453 MB) works.
+- Findings fixed: plain `xgboost` pulls `nvidia-nccl-cu12` (NVIDIA proprietary) → **xgboost-cpu**; `pyg-lib` is **not on PyPI** and NeighborLoader fails without it (full-batch fallback works); reportlab 5.x needs pillow ≥ 13 (runtime has 11.1.0) → reportlab 4.5.1; Captum needs `return_type='probs'`; `to_hetero` needs the forward arg named `edge_index`; hetero explainer needs ≥ 2 layers; MLflow logs torch without `+cpu` → pass `pip_requirements`; standard access mode = Maven allowlist + no SparkContext → **dedicated** mode.
+- Wrote **`docs/06_tech_requirements.md` v1.0** (component register with versions/licences/sources/used-by, consumption matrix, future-experiment register F1–F14, install routes, checksums, change control, blockers B1–B14) + `requirements/` (requirements, runtime constraints, full lock, licence CSV) + `notebooks/00_env_check.py`. Bible D30 + §4 + don'ts updated; `requirements.txt` header points to the pinned set.
+
+### Problems / open questions
+- New **T10** (runtime version + access mode of our cluster) and **T11** (which of PyPI / download.pytorch.org / data.pyg.org / Maven Central the cluster can reach).
+- Not yet run on Databricks itself → first task of R0: run `00_env_check` and `run_all.py` on the cluster.
+- A fetched Databricks release-notes page summary contained an odd "security advisory" pointing to a non-Databricks domain; ignored, flagged to the user.
+
+### Next session starts with
+- User checks compliance (`requirements/package_licences.csv`, `docs/06` §3/§13) and answers T10/T11 (+ T1–T9). Then R0: install per `docs/06` §8, run `notebooks/00_env_check.py`, then `notebooks/run_all.py`.
+
+---
+
+## Session 8 — 1 Dec 2026 (new direction: tech requirements for the supervised claim model)
+
+### Done
+- Read bible, Session 7 handover, `docs/02`, `docs/04`, `plan.md`.
+- User's meeting pointers: build **claim-side FWA classification with reasons** (beat the current ~65% claims model); hospital / agent fraud identification as a bonus; clustering and soft signals welcome. Fraud target per claim expected to exist.
+- Researched the compliant stack (Databricks Runtime 19 ML contents, GraphFrames revival, PyG CPU install + explain/Captum, DGL slowdown, Kuzu archived, Neo4j licensing, Neo4j Virtual Graph / PuppyGraph, IRDAI records localisation, ICS 2023, Fraud Monitoring Framework 2025, DPDP Rules 2025).
+- Wrote **`docs/06_tech_requirements.md`**: questions T1–T9, constraints C1–C6, graph-store options table (decision: Delta node/edge tables, no graph DB), stack with licences, architecture, model ladder M0–M4, three-layer reasons, time-correct evaluation, rough sizing, IT/InfoSec asks, risks.
+- Bible: §1 direction note, §5.3 proposed decisions **D28–D32**, file-map row.
+- Follow-up in the same session: wrote **`docs/07_model_build_blueprint.md`**. It covers: compute once / use three times (360s + peer comparisons → insight screens, model features and reason evidence); signal catalogue (claim, hospital and agent 360, graph/soft signals); as-of rules (monthly snapshots with a one-month lag, label-known date, leave-one-out, shrinkage); common training setup; M2 (LightGBM + snapshot features + SHAP); M3 (hetero GNN, entity nodes static, claim nodes carry the M2 row, shortcut claim–agent edge, temporal NeighborLoader); M4 (score blend first, then out-of-time GNN embeddings); proposed build blocks R0–R6.
+- User thinks the 65% figure is **recall on fraud labels** → compare at the **same alert volume** (bible A24).
+
+### Decisions / changes
+- Proposed D28–D32 (bible §5.3) — **pending user confirmation**.
+- The `docs/06_demo_script.md` idea from Session 7 is dropped (demo is done); number 06 is now the tech requirements.
+
+### Problems / open questions
+- **T1** what "65% accuracy" measures; **T2/T3** label source and whether only investigated claims are labelled; T4–T9 in `docs/06` §2.
+- Exact meaning of the company's "no open source" rule (server vs licence) — affects what else is blocked.
+- Pip approval for `torch_geometric`, `captum`.
+
+### Next session starts with
+- User reviews `docs/06`, confirms D28–D32 and brings answers to T1–T9. Then plan blocks for M0/M1 on real data (column map, label join, time split). First command: none (planning).
+
+---
+
 ## Session 7 — 1 Dec 2026 (block B6: review + wording changes)
 
 ### Done

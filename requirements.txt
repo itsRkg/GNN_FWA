@@ -1,3 +1,5 @@
+# Laptop / dev only. For the Databricks cluster use the PINNED set in requirements/ (docs/06 §6, §8):
+#   pip install -r requirements/requirements-gnnfwa.txt -c requirements/runtime-dbr18lts-constraints.txt
 # Core (src/) - must also pip-install on Databricks (bible §4). Python >= 3.9.
 pandas>=1.5
 numpy>=1.23

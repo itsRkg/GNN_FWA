@@ -1,0 +1,26 @@
+# Python packages preinstalled on Databricks Runtime 18 LTS (standard, non-ML), versions as listed in the
+# official release notes (https://docs.databricks.com/aws/en/release-notes/runtime/18), checked 1 Dec 2026.
+# Used as a pip CONSTRAINTS file (-c) so our install never changes a package the runtime itself ships.
+# Only packages that our requirements touch are listed. Re-check if the cluster runs another runtime.
+numpy==2.1.3
+pandas==2.2.3
+pyarrow==21.0.0
+scipy==1.15.3
+scikit-learn==1.6.1
+matplotlib==3.10.0
+plotly==5.24.1
+PyYAML==6.0.2
+mlflow-skinny==3.8.1
+setuptools==78.1.1
+certifi==2025.4.26
+tqdm==4.67.1
+packaging==24.2
+requests==2.32.3
+protobuf==5.29.4
+pydantic==2.10.6
+cloudpickle==3.0.0
+joblib==1.4.2
+threadpoolctl==3.5.0
+pillow==11.1.0
+typing_extensions==4.12.2
+databricks-sdk==0.67.0

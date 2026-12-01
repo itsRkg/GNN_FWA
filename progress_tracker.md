@@ -16,6 +16,7 @@ Update at the end of every session (bible §2). Status values: ⬜ not started �
 | PDF | Manager PDF report (D25) | ✅ | 6 | 30 Nov 2026 | `outputs/GNN_FWA_demo_report.pdf`, 5 pages, built last from tested outputs; no nexus/ring story |
 | B5 | Streamlit app (personal laptop) | ⬜ | | | Optional for the meeting |
 | B6 | Rehearsal and polish | 🟨 | 7 | | Page-by-page review done; 16 wording/model changes applied (`docs/b6_change_log.md`). Left: timed dry run, test HTML on office laptop / Edge |
+| C0 | Tech requirements for supervised claim model | 🟨 | 8 | | `docs/06` **v1.0**: pinned + tested stack (replica 11/11, run_all passes), `requirements/`, `notebooks/00_env_check.py`. Waiting: user compliance check, T1–T11, run env check on the real cluster |
 
 ## Task checklist
 
@@ -90,6 +91,9 @@ Update at the end of every session (bible §2). Status values: ⬜ not started �
 | Q12 | Real name of the member-level PED flag column (`ped_flag` in synthetic) | Real data only | User | Open |
 
 ## Change log
+- 1 Dec 2026 — Session 8 (afternoon): docs/06 v1.0 for our own cluster (DBR 18 LTS, dedicated, pinned versions, licences, install routes, F1–F14, B1–B14); requirements/ + notebooks/00_env_check.py; replica tests pass. New T10, T11.
+- 1 Dec 2026 — Session 8 (cont.): docs/07_model_build_blueprint.md (signals used three ways; M2/M3/M4 design; proposed blocks R0–R6). A24: 65% likely = recall.
+- 1 Dec 2026 — Session 8: direction changed to supervised claim FWA classification with reasons (beat ~65% model). Drafted docs/06_tech_requirements.md; proposed D28–D32 in bible §5.3. Open: T1–T9 in docs/06 §2.
 - 1 Dec 2026 — Session 7 (B6): page-by-page review with the user; 16 changes logged and applied (docs/b6_change_log.md); full rebuild + checks pass. Final files delivered.
 - 30 Nov 2026 — Session 6: PDF report done (src/export/build_pdf.py, added to run_all). Next: user review; B6 rehearsal; B5 optional.
 - 30 Nov 2026 — Session 6: B4 done (static HTML + notebooks/run_all.py). Next: PDF report, then B5/B6.
