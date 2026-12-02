@@ -1,0 +1,19 @@
+# GNN_FWA: the MINIMUM extra packages for Databricks Runtime 17.3 LTS ML (CPU).
+# Everything else (torch 2.7.0+cpu, lightgbm, xgboost, shap, scikit-learn, networkx, optuna,
+# imbalanced-learn, mlflow-skinny, pandas, numpy, plotly, matplotlib, PyYAML, GraphFrames) is
+# preinstalled on that runtime and must NOT be reinstalled.
+# Install (always with the runtime constraints):
+#   %pip install -r requirements-gnnfwa-dbr17.3ml.txt -c runtime-dbr17.3lts-ml-constraints.txt
+# pyg_lib is not on PyPI: it comes from the PyG wheel page below (or a local wheel folder).
+--find-links https://data.pyg.org/whl/torch-2.7.0+cpu.html
+
+# --- GNN (M3, M4) and its explanations ---
+torch_geometric==2.8.1
+pyg_lib==0.5.0+pt27cpu      # newest pyg-lib built for torch 2.7 (CPU); required for NeighborLoader
+captum==0.9.0               # needs torch>=2.3; runtime torch 2.7.0 is fine
+
+# --- Existing project code: synthetic data + 360 screens / HTML / PDF (B1-B4) ---
+faker==40.63.0
+simple-icd-10==2.1.1
+pyvis==0.3.2
+reportlab==4.5.1            # 5.x would need pillow>=13; runtime has 11.1.0

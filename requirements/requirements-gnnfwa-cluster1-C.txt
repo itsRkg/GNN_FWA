@@ -1,0 +1,39 @@
+# GNN_FWA on abhi-prod-analytics-cluster_1: ROUTE C = torch 2.14.0+cpu + GraphFrames 0.12.3 (docs/06 §5). THE install list.
+# Why torch 2.14 and not 2.15: torch 2.15.0+cpu exists, but PyG has published NO pyg_lib for torch 2.15 (checked 1 Dec 2026,
+# newest PyG CPU page = torch-2.14.0+cpu). Without pyg_lib the GNN's NeighborLoader fails (tested).
+# Tested 1 Dec 2026 on a replica of the cluster's observed versions: only additions (39 packages incl. dependencies,
+# requirements-gnnfwa-cluster1-C-lock.txt), nothing already installed changed, pip check clean,
+# 00_env_check 11/11 (profile cluster1-C, incl. GraphFrames 0.12.3 on Spark 4.0.0), run_all.py 29/29, 16/16, 6/6 + HTML + PDF.
+#
+# BEFORE: uninstall the cluster-library torch 2.15.0 (CUDA) and its GPU leftovers (nvidia-* EXCEPT nvidia-nccl-cu12,
+#         which xgboost 3.0.0 needs; triton), then restart the cluster.
+#
+# The cluster cannot reach download.pytorch.org / data.pyg.org -> put these two wheels in the volume and install from it:
+#   torch-2.14.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl
+#       sha256 a09987c95ec4cffdb6df798d3d641558110a334cfccce22f2f046d83142bc260
+#   pyg_lib-0.9.0+pt214cpu-cp310-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+#       sha256 ee2d43117bda52bf65d6ff0695a44c10552f376ee7cac43e0157b88ed458f10f
+#
+# GRAPHFRAMES (cluster_1 has none -> required). Python package and JAR MUST be the same version (0.12.3):
+#   Python : graphframes-py==0.12.3 (below; PyPI, pure-Python wheel, no required dependencies, Apache-2.0)
+#            sha256 ecf4ab9aa75757c8214d3e80127466042f562227d99bdf30bc5bb708f4160f48
+#   JAR    : cluster -> Libraries -> Install new -> Maven -> io.graphframes:graphframes-spark4_2.13:0.12.3
+#            Exclusions: org.scala-lang:scala-library  (precaution; the runtime already has Scala 2.13)
+#            It pulls graphframes-graphx-spark4_2.13:0.12.3, org.apache.datasketches:datasketches-java:6.2.0,
+#            org.apache.datasketches:datasketches-memory:3.0.2 (Spark itself is 'provided', not pulled).
+#            If Maven Central is blocked: upload those 4 JARs to the volume (SHA-256 in docs/06 §5.3) and install each as a JAR.
+#   Needs DEDICATED access mode and spark.sparkContext.setCheckpointDir(<volume path>).
+#
+# Install (PyPI for the rest, volume for the two wheels), then restart Python:
+#   %pip install -r requirements-gnnfwa-cluster1-C.txt -c cluster1-observed-constraints.txt
+#   dbutils.library.restartPython()
+--find-links /Volumes/abhi_bi_platform_prod/ga/vol_analytics/Risheek/wheels/libs/
+
+torch==2.14.0+cpu
+pyg_lib==0.9.0+pt214cpu
+torch_geometric==2.8.1
+captum==0.9.0
+pyvis==0.3.2
+reportlab==4.5.1
+simple-icd-10==2.1.1
+graphframes-py==0.12.3

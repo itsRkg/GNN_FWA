@@ -151,7 +151,7 @@ Then try `HGTConv` (attention per relation) if SAGE plateaus. Its attention weig
 
 ### 5.3 Data batching (the key part)
 
-The full graph sits in RAM (see `06` §10). Training uses **mini-batches of seed claims**, each with a small sampled neighbourhood:
+The full graph sits in RAM (see `06` §11). Training uses **mini-batches of seed claims**, each with a small sampled neighbourhood:
 
 ```python
 loader = NeighborLoader(

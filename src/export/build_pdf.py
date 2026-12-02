@@ -285,11 +285,11 @@ def build(settings=None):
 
     # ---------------- page 5: roadmap and asks
     root = project_root()
-    road = md_table(root / "docs/01_scope_and_demo.md", "## 6.")
+    road = md_table(root / "archive/docs/01_scope_and_demo.md", "## 6.")
     road = road[~road["Phase"].str.startswith("P0")]
     road["Deliverable"] = road["Deliverable"].str.replace(r"\s*->\s*ring detection", "", regex=True) \
         .str.replace(r"\s*→\s*ring detection", "", regex=True)
-    asks = numbered_list(root / "docs/01_scope_and_demo.md", "## 7.")
+    asks = numbered_list(root / "archive/docs/01_scope_and_demo.md", "## 7.")
     asks = [a.replace(" for P4", " for a later phase").replace("the open questions below", "our open data questions (list ready)")
             for a in asks]
 

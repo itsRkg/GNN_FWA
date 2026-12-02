@@ -2,6 +2,8 @@
 
 Status: **brainstorm v0** (30 Nov 2026). Built from the feature lists we have today (policy, claim, sourcing). Nothing here is final. Items marked **[ASSUMPTION]** must be confirmed with the data owners.
 
+> **Superseded points (1 Dec 2026; the bible and `config/graph_schema_v0.yaml` v0.1 win):** no `Intermediary` / `Partner` node types: the agent is a `SalesPerson` (role Agent, key `agent_code`) and `SOURCED` goes SalesPerson → Policy (D2); `n_ped_members` → member-level `ped_flag` (A14); `incurred_amount` exists, so the loss ratio uses incurred (D12, D27); "target columns" are ignored (D21); column names `finalclosuredate_date`, `policy_issue_date`, `zone` (A22).
+
 ---
 
 ## 1. The mental model: entities, events, attributes
@@ -211,4 +213,4 @@ No hand-built flat feature table needs to be rewritten. That's why the graph we 
 - Correct historical hierarchy attribution — "current_" fields only
 - Document forgery — out of scope (no documents)
 
-These gaps are the improvement roadmap; see `01_scope_and_demo.md`.
+These gaps are the improvement roadmap; see `archive/docs/01_scope_and_demo.md`.

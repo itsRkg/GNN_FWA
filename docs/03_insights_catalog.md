@@ -2,6 +2,8 @@
 
 Status: **brainstorm v0** (30 Nov 2026).
 
+> **Updated since (bible wins):** `incurred_amount` exists, so the primary metric is **Loss ratio** = Σ incurred ÷ Σ premium (D12, D27); claimed loss ratio is secondary. The early-claim review signal uses 90 days (D27). The thresholds actually used are in `config/insights.yaml`. How these signals become model features: `docs/07`.
+
 The graph is useful *before* any model exists. Every insight below is a query, an aggregation or a standard graph algorithm. None of them need labels. Each insight is tagged with the data it needs (✅ available now, 🟡 partially, ❌ needs new data).
 
 ---
@@ -16,7 +18,7 @@ How the scope grows over time. Each level reuses everything below it.
 | **L1** | Peer benchmark | Compare an entity to its peer group | Hospital's cost for an ICD block vs city peers | Today's data ✅ |
 | **L2** | Relational | Follow paths and concentrations across entity types | Agent's book concentrated at one hospital | Today's data ✅ |
 | **L3** | Structural | Graph algorithms over the whole network | Communities of agents + hospitals sharing patients; centrality outliers | Today's data ✅, stronger with identifiers ❌ |
-| **L4** | Learned | Unsupervised / GNN anomaly scores, embeddings, similarity search | "Find hospitals that behave like this one" | Graph + modelling (see `04_modelling_path.md`) |
+| **L4** | Learned | Unsupervised / GNN anomaly scores, embeddings, similarity search | "Find hospitals that behave like this one" | Graph + modelling (see `docs/07_model_build_blueprint.md`) |
 
 The demo shows L0–L2 live, L3 as a preview, and L4 as the roadmap.
 

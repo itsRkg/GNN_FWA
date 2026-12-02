@@ -29,25 +29,82 @@ def check(name, fn):
         RESULTS.append((name, "FAIL", "%s: %s" % (type(e).__name__, e), round(time.time() - t0, 1)))
         traceback.print_exc()
 
-# Pinned versions from docs/06 §5 (the tested set). A mismatch is reported, not fatal.
-EXPECTED = {
-    "torch": "2.9.0", "torch_geometric": "2.8.1", "pyg_lib": "0.7.0", "captum": "0.9.0",
-    "lightgbm": "4.6.0", "xgboost": "3.1.1", "shap": "0.49.1", "sklearn": "1.6.1",
-    "networkx": "3.4.2", "optuna": "3.6.1", "imblearn": "0.13.0",
-    "numpy": "2.1.3", "pandas": "2.2.3", "scipy": "1.15.3", "pyarrow": "21.0.0", "yaml": "6.0.2",
-    "mlflow": "3.8.1", "graphframes": "0.12.3",
-    "plotly": "5.24.1", "matplotlib": "3.10.0", "reportlab": "4.5.1",
+# Version profiles (docs/06). PROFILE picks the set this cluster should match.
+# "cluster1-C": our cluster_1 + route C (torch 2.14.0+cpu + GraphFrames 0.12.3) = THE plan (docs/06 §5). Chosen automatically from torch.
+# "cluster1-A" / "cluster1-B": tested alternative routes A / B for cluster_1 (archive/requirements/)
+# "dbr17.3-lts-ml": stock Runtime 17.3 LTS ML + archive/requirements/requirements-gnnfwa-dbr17.3ml.txt
+# "dbr18-lts":      new Runtime 18 LTS cluster + archive/requirements/requirements-gnnfwa.txt
+# None = only check that it imports (e.g. GraphFrames bundled with the ML runtime has no version attribute).
+def _auto_profile():
+    # Pick the profile from the installed torch version WITHOUT importing torch (a broken torch would crash here).
+    import importlib.metadata as _md
+    try:
+        tv = _md.version("torch")
+    except _md.PackageNotFoundError:
+        return "cluster1-A"
+    if tv.startswith("2.7"):
+        return "cluster1-A"          # route A: the ML runtime's torch 2.7.0+cpu (archived alternative)
+    if tv.startswith("2.9"):
+        return "cluster1-B"          # route B: torch 2.9.0+cpu (archived alternative)
+    if tv.startswith("2.14"):
+        return "cluster1-C"          # route C: torch 2.14.0+cpu (docs/06 §5) = the plan
+    return "cluster1-A"              # anything else (e.g. torch 2.15 CUDA) -> check 1 will FAIL and say so
+
+PROFILE = os.environ.get("GNN_FWA_PROFILE") or _auto_profile()
+PROFILES = {
+    "dbr17.3-lts-ml": {
+        "torch": "2.7.0", "torch_geometric": "2.8.1", "pyg_lib": "0.5.0", "captum": "0.9.0",
+        "lightgbm": "4.6.0", "xgboost": "3.0.0", "shap": "0.47.1", "sklearn": "1.6.1",
+        "networkx": "3.4.2", "optuna": "3.6.1", "imblearn": "0.13.0",
+        "numpy": "2.1.3", "pandas": "2.2.3", "scipy": "1.15.1", "pyarrow": "19.0.1", "yaml": "6.0.2",
+        "mlflow": "3.0.1", "plotly": "5.24.1", "matplotlib": "3.10.0", "reportlab": "4.5.1",
+        "graphframes": None,
+    },
+    "cluster1-B": {   # cluster_1 as observed 1 Dec 2026 + torch 2.9.0+cpu route (archived alternative)
+        "torch": "2.9.0", "torch_geometric": "2.8.1", "pyg_lib": "0.7.0", "captum": "0.9.0",
+        "lightgbm": "4.6.0", "xgboost": "3.0.0", "shap": "0.54.1", "sklearn": "1.6.1",
+        "networkx": "3.7", "optuna": "4.7.0", "imblearn": "0.13.0",
+        "numpy": "2.1.3", "pandas": "2.2.3", "scipy": "1.15.1", "pyarrow": "19.0.1", "yaml": "6.0.2",
+        "mlflow": "3.0.1", "plotly": "5.24.1", "matplotlib": "3.10.0", "reportlab": "4.5.1",
+        "graphframes": None,
+    },
+    "cluster1-A": {   # cluster_1 as observed + the ML runtime's own torch 2.7.0+cpu route (archived alternative)
+        "torch": "2.7.0", "torch_geometric": "2.8.1", "pyg_lib": "0.5.0", "captum": "0.9.0",
+        "lightgbm": "4.6.0", "xgboost": "3.0.0", "shap": "0.54.1", "sklearn": "1.6.1",
+        "networkx": "3.7", "optuna": "4.7.0", "imblearn": "0.13.0",
+        "numpy": "2.1.3", "pandas": "2.2.3", "scipy": "1.15.1", "pyarrow": "19.0.1", "yaml": "6.0.2",
+        "mlflow": "3.0.1", "plotly": "5.24.1", "matplotlib": "3.10.0", "reportlab": "4.5.1",
+        "graphframes": None,
+    },
+    "cluster1-C": {   # cluster_1 as observed + route C: torch 2.14.0+cpu + GraphFrames 0.12.3 (docs/06 §5)
+        "torch": "2.14.0", "torch_geometric": "2.8.1", "pyg_lib": "0.9.0", "captum": "0.9.0",
+        "lightgbm": "4.6.0", "xgboost": "3.0.0", "shap": "0.54.1", "sklearn": "1.6.1",
+        "networkx": "3.7", "optuna": "4.7.0", "imblearn": "0.13.0",
+        "numpy": "2.1.3", "pandas": "2.2.3", "scipy": "1.15.1", "pyarrow": "19.0.1", "yaml": "6.0.2",
+        "mlflow": "3.0.1", "plotly": "5.24.1", "matplotlib": "3.10.0", "reportlab": "4.5.1",
+        "graphframes": "0.12.3",   # cluster_1 has no GraphFrames -> we install 0.12.3
+    },
+    "dbr18-lts": {
+        "torch": "2.9.0", "torch_geometric": "2.8.1", "pyg_lib": "0.7.0", "captum": "0.9.0",
+        "lightgbm": "4.6.0", "xgboost": "3.1.1", "shap": "0.49.1", "sklearn": "1.6.1",
+        "networkx": "3.4.2", "optuna": "3.6.1", "imblearn": "0.13.0",
+        "numpy": "2.1.3", "pandas": "2.2.3", "scipy": "1.15.3", "pyarrow": "21.0.0", "yaml": "6.0.2",
+        "mlflow": "3.8.1", "plotly": "5.24.1", "matplotlib": "3.10.0", "reportlab": "4.5.1",
+        "graphframes": "0.12.3",
+    },
 }
+EXPECTED = PROFILES[PROFILE]
 
 def versions():
-    out = ["python " + platform.python_version()]
+    out = ["profile " + PROFILE, "runtime " + os.environ.get("DATABRICKS_RUNTIME_VERSION", "not Databricks"),
+           "python " + platform.python_version()]
     bad = []
     for mod, want in EXPECTED.items():
         try:
             m = importlib.import_module(mod)
             got = getattr(m, "__version__", "?")
             out.append("%s %s" % (mod, got))
-            if not str(got).startswith(want):
+            if want is not None and not str(got).startswith(want):
                 bad.append("%s %s (expected %s)" % (mod, got, want))
         except Exception as e:
             bad.append("%s missing (%s)" % (mod, type(e).__name__))

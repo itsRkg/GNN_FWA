@@ -1,0 +1,11 @@
+# GNN_FWA on abhi-prod-analytics-cluster_1, ROUTE A (docs/06 §5.0b). Tested 1 Dec 2026 on a replica of the cluster's observed versions.
+# Route A = ML runtime: torch 2.7.0+cpu comes WITH the runtime (do not install torch). Install only the lines below.
+# Install:  %pip install -r requirements-gnnfwa-cluster1-A.txt -c cluster1-observed-constraints.txt
+# First remove the CUDA torch 2.15.0 (+ nvidia-*/triton leftovers) from the cluster Libraries tab and restart the cluster.
+--find-links https://data.pyg.org/whl/torch-2.7.0+cpu.html
+torch_geometric==2.8.1
+pyg_lib==0.5.0+pt27cpu
+captum==0.9.0
+pyvis==0.3.2
+reportlab==4.5.1
+simple-icd-10==2.1.1

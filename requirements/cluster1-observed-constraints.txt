@@ -1,0 +1,21 @@
+# Versions observed on abhi-prod-analytics-cluster_1 (screenshot, 1 Dec 2026 15:49), Python 3.12.3, Spark 4.0.0.
+# Used with pip -c so our install keeps every package that already works on the cluster.
+# torch is deliberately NOT listed: the cluster's torch 2.15.0 is a CUDA build that fails to import (see docs/06 §5.1).
+numpy==2.1.3
+pandas==2.2.3
+pyarrow==19.0.1
+scipy==1.15.1
+scikit-learn==1.6.1
+lightgbm==4.6.0
+xgboost==3.0.0
+shap==0.54.1
+optuna==4.7.0
+networkx==3.7
+imbalanced-learn==0.13.0
+mlflow-skinny==3.0.1
+setuptools==84.2.1
+plotly==5.24.1
+matplotlib==3.10.0
+PyYAML==6.0.2
+pillow==11.1.0
+faker==40.63.0

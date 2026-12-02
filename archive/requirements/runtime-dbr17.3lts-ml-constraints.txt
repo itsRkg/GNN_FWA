@@ -1,0 +1,27 @@
+# Python packages preinstalled on Databricks Runtime 17.3 LTS for Machine Learning (CPU), versions from the
+# official release notes, checked 1 Dec 2026:
+#   https://learn.microsoft.com/en-us/azure/databricks/release-notes/runtime/17.3lts-ml   (ML additions)
+#   https://learn.microsoft.com/en-us/azure/databricks/release-notes/runtime/17.3lts      (base: PyYAML)
+# Used with pip -c so nothing the runtime ships is ever changed. Only packages relevant to us are listed.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.7.0+cpu
+torchvision==0.22.0+cpu
+lightgbm==4.6.0
+xgboost==3.0.0
+shap==0.47.1
+scikit-learn==1.6.1
+networkx==3.4.2
+mlflow-skinny==3.0.1
+optuna==3.6.1
+imbalanced-learn==0.13.0
+pandas==2.2.3
+numpy==2.1.3
+scipy==1.15.1
+pyarrow==19.0.1
+pillow==11.1.0
+protobuf==5.29.4
+sympy==1.13.3
+matplotlib==3.10.0
+plotly==5.24.1
+setuptools==74.0.0
+PyYAML==6.0.2
