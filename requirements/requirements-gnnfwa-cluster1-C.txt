@@ -24,12 +24,21 @@
 #            If Maven Central is blocked: upload those 4 JARs to the volume (SHA-256 in docs/06 §5.3) and install each as a JAR.
 #   Needs DEDICATED access mode and spark.sparkContext.setCheckpointDir(<volume path>).
 #
+# TORCHVISION (added 2 Dec 2026): cluster_1 also gets an UNPINNED torchvision from the platform file
+#   requirements_03_hardware_distributed_mixed_pins.txt -> newest torchvision (built for torch 2.15) ->
+#   'operator torchvision::nms does not exist' -> transformers import fails -> env_check 6 + 10 FAIL.
+#   torchvision 0.29.0+cpu requires torch==2.14.0 (checked wheel metadata). Fixed 11/11 on cluster_1.
+#   Wheel: torchvision-0.29.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl
+#       sha256 a6bab91c40d469a656d361b8ec60ebdfd86c515ad47b2cd5037d17db30414d75
+#   Permanent fix needs the platform file to pin torchvision==0.29.0+cpu (CPU index), else a restart brings it back.
+#
 # Install (PyPI for the rest, volume for the two wheels), then restart Python:
 #   %pip install -r requirements-gnnfwa-cluster1-C.txt -c cluster1-observed-constraints.txt
 #   dbutils.library.restartPython()
 --find-links /Volumes/abhi_bi_platform_prod/ga/vol_analytics/Risheek/wheels/libs/
 
 torch==2.14.0+cpu
+torchvision==0.29.0+cpu
 pyg_lib==0.9.0+pt214cpu
 torch_geometric==2.8.1
 captum==0.9.0
