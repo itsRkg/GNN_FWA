@@ -4,77 +4,77 @@ Read `00_BIBLE.md` first, then the top entry here. Keep only the 3 newest entrie
 
 ---
 
-## Session 12 — 7 Dec 2026 (Phase 3 inventory → feature set → graph plan → playbook v2.5 → sprint plan)
+## Session 15 — 9 Dec 2026, early morning (pivot to label-free 360 views → notebook 22 + office-AI brief)
 
 ### Done
-- Reviewed the Phase 3 feature inventory (5 saved `ga` tables, 148 column entries; scope 64,374 labelled cashless claims, 27,864 pos / 36,510 neg = 43.3 %).
-- Wrote **`docs/10_feature_set_m1.md`** (label caveats, findings F1–F8, feature tiers, frame SQL, checks K1–K6), **`docs/11_plan_graph_features_and_story.md`** (feature layers L0/L1/L2, folder layout, checks, graph schema, ablation, clustering, GNN collapse, interpretation story, 6-slide flow; §9 now marked superseded where later decisions changed it).
-- User corrected data points (S12-P1…P14) → **`docs/12_data_pull_playbook_v2.md`**, now **v2.5**: office AI works in **phases A–E** with step lists (A read past notebooks → reuse sheet; B gap items + hierarchy map stop point; C build tables in a fixed order; D checks + schema card; E hand-back); **all SQL in one notebook `fwa_g_build`** with a fixed cell header; status message after each phase; **one hand-back file `fwa_g_handback_<date>.md`, written only when Risheek asks**, containing results, data card, feature-input map and all SQL; §3.0 carry-over map of Phase 3 columns into the new tables; hospital key = `hospital_code` (not Phase 3 `hospital_key`); gender + member flags from `dim_customer`; keep extra useful columns.
-- Wrote **`docs/13_sprint_plan_hackathon.md`**: data scope, day plan Tue 8 → Tue 15, minimum checks C1–C9, what we present.
-- Synced the local repo `C:\Users\rishe\GNN_FWA` with the project docs (docs/08–13, handover, decision log, archive); GitHub is not linked to Claude, so the user pushes.
+- Agreed the 360-view design with the user (decisions below), then wrote **`notebooks/22_360_views.py`** (cells V-00 … V-09): claim frame for the view period → **data-quality gate** (fill % per input; lens runs only if all inputs ≥ 70 % valid) → **Hospital 360** vs same-city hospitals (new-business share, early claims, hospital × diagnosis group **mix lift + bill (claimed-amount) index + stay index**, growth vs city, deduction on paid claims only if the gate passes, top-seller share info; 4 platform codes never red) → **Seller 360** vs same branch AND same sub-channel (first-year claim rate, early claims, out-of-city, **seller → hospital funnelling within city, top 1 % of eligible pairs flagged**) → **manager roll-up** (h1, vs channel sheet) → **Branch 360** vs same sub-channel (+ branch × diagnosis mix and bill index) → **Claim 360** nine signals (S4 same-stay off) + signal score → **discrepancy check** (only place labels appear: claims, % reviewed, % of reviewed discrepant, share of claims vs share of discrepant; incl. top-1 % funnel pairs) → HTML + PNGs + JSON into `OUT_DIR=/tmp/views_360_out`, copied with `dbutils.fs.cp(f"file:{OUT_DIR}", VOL_DIR, recurse=True)`; if `VOL_DIR` is empty / not `/Volumes/…` the notebook prints "Add the path" and skips the copy → V-09 hand-back (aggregates only).
+- Tested end to end on synthetic `fwa_g`-shaped tables (generator extended with amounts, ICD block, cities, health versions, approved amounts, branch names): clean run, all `fwa_g_360_*` tables saved. Fixes from the test: Spark could not save mixed NA columns (helper `_spark_safe`), seller / branch codes normalised (UPPER TRIM) across ctx and exposure, legend moved off bars.
+- Wrote **`docs/15_360_views_brief.md`** for the office AI: run steps, `VOL_DIR` rule, stop conditions, gate reading, plain meaning of every lens and threshold, outputs, hand-back rule 6, and the layout for a new section "360 views: where to look first" in the Claude Doc "FWA Claims Graph — What We Built" (numbers only from the run; `[to fill from run]` otherwise; synthetic numbers never used).
+- Saved the office AI's fwa_g hand-back (8 Dec) as `docs/handbacks/fwa_g_handback_20261208.md` and split its §11 SQL into **`sql/fwa_g_build/`**: one file per notebook cell (90 cells: 24 Phase B, 47 Phase C, 17 Phase D, 2 ad hoc), run order kept, failed / superseded cells marked in the file name, `README.md` index with "which file builds each table" (28 tables). Splitter: `scripts/split_handback_sql.py`. Repo copy on Risheek's laptop; project holds the index only.
+- Moved Sessions 12, 11, 10 out of this file into `archive/handover_history_s10_s12.md` (merge into `archive/handover_history.md` at the next sync).
 
-### Decisions / changes
-- **Hospital node = `hospital_code`**. **Two scoring stages** (intimation / final bill). ICD un-held. STP/NSTP feature. Gender + member flags from `dim_customer` (flags only from versions before term start). First inception, waiting periods dropped.
-- **v1 = L0 vs v2 = graph layers; XGBoost; v1 in parallel with graph checks** (decided).
-- **Label known date = `dod + 10 days`** (assumption A25; fallback intimation + 10). Label-based graph features back in; note the assumption on every result; sensitivity check C9 if time.
-- **Graph scope confirmed (user):** all scoped cashless claims from 2022 as nodes; training rows = 64,374 labelled claims only; policy-term / member nodes only for terms with a claim; all policies from 2022 only as seller counts + hierarchy source.
-- Hierarchy via channel-wise column map → `REPORTS_TO`; user idea S12-I4 = roll-up up the chain.
-- **Deadline:** GNN with derived features by **Thu 10 Dec**; hackathon presentation **assumed Tue 15 Dec** (confirm).
+### Decisions / changes (user, 9 Dec 02:50 and 03:10)
+- Peers: sellers vs branch AND sub-channel (one table; red only if high vs both); hospitals vs same city; branches vs same sub-channel; managers vs channel sheet.
+- Gate: ≥ 70 % non-null, positive / valid values or the lens is skipped. `approved_amount` strict rule (> 0, ≤ claimed) may fail because rejected / pending claims carry 0 → deduction lens then skipped (an INFO row shows plain fill).
+- ICD mix tables (hospital × dx, branch × dx) carry **claimed-amount lift (bill index)** too. Diagnosis group = ICD block if it passes the gate, else ICD level 1 (cleaned to `[A-Z][0-9]{2}`).
+- Funnelling = top 1 % of eligible seller → hospital pairs (≥ 10 seller claims in the city, ≥ 5 at the hospital); discrepancy check shows how discrepant claims fall in that 1 %.
+- First-year claim rate replaces claims per 100 policies: new-business policies sold 2022-01-01 … 2025-08-31 with a cashless claim within 365 days ÷ all such policies sold (`fwa_g_seller_exposure`); ≥ 30 policies.
+- Chronic list v1 (ICD-10 3-char, from AHRQ CCIR / CMS CCW / IRDAI PED examples) for S9; S9 also needs no PED at the first health record.
+- On hold: same-stay signal (child-claim check), loss ratio / premium.
+- Thresholds [CHOICE, tunable]: share lifts 1.5, mix 2.0, bill / stay 1.5×, growth 2.0× city, deduction +10 pts, min 20 claims / 10 per cell / 30 per peer cell.
 
 ### Open
-- Confirm the hackathon date. Which stage first (1 or 2) and at which stage the current 65 % model scores.
-- Office AI runs `docs/12` v2.5 on 8 Dec (user uploads the past notebooks first; asks for the hand-back file at the end).
-- Real label decision date (to replace A25) — user will look.
-- Copy A25 + D-decisions of this session into the bible at the next bible edit.
-- Still open: platform `_03` torchvision pin.
+- Office AI runs notebook 22 per `docs/15` (needs the `VOL_DIR` path from Risheek) and returns the V-09 printout + gate table.
+- City spelling between member and hospital sources (aliases list may need more entries; notebook warns if < 30 % match).
+- Not mirrored this session: `sessions/decision_log.md`, `progress_tracker.md`, `sessions/session_plan.md`. ICD cleaning task (Claude Doc task list) still open.
 
 ### Next session starts with
-- User brings `fwa_g_handback_<date>.md` (data card + feature-input map + all SQL). Then write the **`v1_xgboost_model/` folder** against the exact `fwa_g_*` names, then v2 graph features (Wed), v3 GNN (Thu) per `docs/13`.
+- Read the notebook 22 hand-back: gate table first, then counts of red entities, discrepancy check. Then add the "360 views" section to the Claude Doc with real numbers only.
 
 ---
 
-## Session 11 — 3 Dec 2026 (S10 prep: data-pull playbook for the office AI)
+## Session 14 — 8 Dec 2026, night (story hand-back reviewed → structure doc + plain-language walkthrough)
 
 ### Done
-- User brought handwritten feature notes (3 pages: member, policy + sourcing/hierarchy, claims). Not final.
-- Wrote **`docs/08_data_pull_playbook.md`**: one file for the office-laptop AI assistant. Rules (no inventing, status FOUND/PARTIAL/NOT FOUND/ASK, read-only, 2 stop points), target tables (`fwa_raw_policy`, `_member`, `_claim`, `_claim_label`, optional child-claim / hospital / hierarchy masters), feature wish list with priority + `available_at` tag + names seen in the 30 Nov photos as hints, Phase A discovery (reuse existing workspace assets, information_schema search, sample profiling, discovery sheet + "extra candidates"), Phase B SQL rules (grain proof, key normalisation, fan-out check, filter early, broadcast dims, Delta in scratch schema, 1-month sample first), Phase C checks C1–C15 (D36 list), open questions, deliverables.
-- Hierarchy (ZM/RM/AM/BM/SM/supervisor + sourcing agent) taken as **columns on the policy table** (user).
+- Office AI ran notebooks 20 + 21 (hand-back `fwa_g_story_handback_20261208`). All checks passed (F04 0 mismatches). Verdict NO-GO for a predictive GNN: memory test best Hospital top-third 1.16×; structure patterns ≤ 1.28× (same stay); quick model PR-AUC F0 0.778 / F1 0.774 / F2 0.773; accuracy 0.687 vs trivial 0.563. Real positives: concentration beyond chance (51 hospitals ≥ 1.5× vs ~6 by chance; 27 hidden-manager teams vs ~6.8, p = 0.005); rolling member / policy track record 1.36–1.39× (AUC ~0.69) but only ~5% coverage.
+- User feedback: notebook 21 too complex and "AI-looking"; manager and user won't follow it. Need a simple, honest hackathon story.
+- Wrote a Claude Doc for the manager: "FWA Claims Graph — What We Built" (diagram, nodes, edges, table guide with PK / join keys, 107 features by family, importance by group, data rules and limits): https://claude.ai/artifact/MucqyKtqcW2rhknX1dijs1
+- Explained notebooks 20 / 21 in plain language (chat).
 
 ### Decisions / changes
-- Channel pulled as filter / hierarchy root only, **not a model input** (user note).
-- Coverage data (covered diseases, co-pay, non-payables) **deferred** ("too ambitious"); product coverage checks will be **rule-based, first layer only** (user).
-- Child claims: prefer a separate child-claim table / parent-id column; derive from id format (D13) only as fallback (user: "more reliable").
-- Which ICD codes define "chronic" = user's decision later; the office AI only reports what exists.
-- Flagged by Claude: **Balance SI** and member health fields (PED/chronic/BMI) can leak (change after claims) → only as-at-intimation / as-at-issuance values; office AI must check for history.
-
-### Open
-- New meanings to confirm: GEP (earned vs written), STP/NSTP, HS category, tenure. Plus T2/T3 (labels), Q13 (policy/member id on claim), Q14 (first inception), policy number reused on renewal?
-- `{{SCRATCH_SCHEMA}}`, `{{CATALOG}}`, window `{{START_DATE}}..{{END_DATE}}` to be given to the office AI by the user.
+- Drop from the story: rings (S07), clustering index, cross-source memory test as headline, pass/fail gates. Keep in plain words: concentration (hot hospitals, manager teams), repeat-member track record, model with reasons.
+- Do not claim graph features improve accuracy (they did not in the preview).
+- **User note (9 Dec):** the S04 memory / rolling test (thirds, shrunk O/E, within-month AUC) is too complex to convince the manager or stakeholders. Replace it in the story with a simpler view (e.g. "claims at hospitals / members with an earlier discrepant review vs those without", same-month comparison stated in one line). S04 is analysis only; it does not change the model features.
+- **User decision (9 Dec, 02:20):** stop the label-based S-analysis (labels carry investigator-selection bias; O/E too hard to explain). Pivot to **label-free 360 views with peer lifts**, as in the 1 Dec synthetic demo (`demo_static.html`): claim 360, hospital 360 (incl. ICD-mix and cost lift within city), agent 360 with roll-up to bosses (peer = same branch / channel), and new **branch 360**. Brainstorm in progress; next = agree the metric list, then a simple notebook 22.
+- **User decisions (9 Dec, 02:50):** peers = branch AND sub-channel (both columns in one table); every lens needs a data-quality gate first: fill rate of non-null, positive values ≥ 70% or the lens is dropped; out-of-city lens OK (current address caveat); loss ratio and premium on hold; all 9 claim signals kept, used where the claim has the data. Same-stay signal on hold until child-claim numbering is checked (child claims have different amounts). Deduction % only if its fill / quality check passes (approved amount ≈ 0 on 97% of discrepant claims, so it is outcome-like). Chronic-disease signal: start from a web-sourced ICD-10 chronic list (AHRQ CCIR, CMS CCW, IRDAI PED examples). Label check for flagged entities = simple table: claims, % reviewed, % of reviewed found discrepant, flagged vs rest, PMS period only.
 
 ### Next session starts with
-- User returns with the office AI's discovery sheet / DQ report → S10: column map, schema v0.2, label decision, initial graph analysis. Cluster track unchanged (run `run_all.py` on cluster_1; `_03` torchvision pin).
+- Brainstorm the simple story with the user; then a short v2 notebook: small curated graph-feature set vs claim-row model on the same split, plus hot-hospital / manager-team lists and one case view.
 
 ---
 
-## Session 10 — 2 Dec 2026 (cluster_1 install: route C done, env_check 11/11)
+## Session 13 — 8 Dec 2026 (fwa_g hand-back → time-safe graph features + graph-signal story for the manager)
 
 ### Done
-- Confirmed the install request to Naveen matches `requirements-gnnfwa-cluster1-C.txt`. GPU cleanup not a separate ask: removing torch 2.15 + restart drops its nvidia deps; only rule = keep `nvidia-nccl-cu12` (xgboost).
-- cluster_1 = runtime **17.3 standard** (not ML; the large cluster is 17.3 LTS ML), Spark 4.0.0, Scala 2.13, E8as_v4 CPU-only (no GPU). Wheels cp312 / manylinux_2_28 confirmed compatible.
-- 4 GraphFrames JARs downloaded from Maven Central (SHA-256 match docs/06 §5.3), saved locally to `wheels/libs/` (not in git; consider `.gitignore`).
-- Found platform requirement files in the volume (`requirements_01_general_mostly_pinned`, `_02_frameworks_mixed_pins`, `_03_hardware_distributed_mixed_pins`). `_03` has **unpinned torchvision** + deepspeed + `nvidia-nccl-cu12==2.28.3` → likely how torch 2.15 CUDA arrived. cluster_1 also has transformers/tensorflow etc. that our replica test did not include.
-- Checked: PyPI torch 2.14/2.15 (CUDA) need `nvidia-nccl-cu13==2.30.7`; pyg_lib exists for torch 2.14 (cpu, cu126, cu130) but **not for any torch 2.15** → GPU torch 2.15 is not an option for the GNN. Databricks Assistant's suggestion `torch==2.0.1` rejected (no cp312 wheels).
-- env_check on cluster_1: 9/11, checks 6 (SHAP/transformers) and 10 (MLflow torch) failed with `operator torchvision::nms does not exist` (torchvision built for 2.15). Installing **`torchvision==0.29.0+cpu`** (`--no-deps`) fixed it → **11/11 incl. GraphFrames**.
+- Read the office AI's `fwa_g_handback` (8 Dec): 27 `fwa_g_*` tables, all MUST tables present; T2 member orphans fixed by D02b (D01/D02 not re-run; user: ignore those claims).
+- Wrote **`notebooks/20_graph_features_build.py`** (cells F00–F04): `fwa_g_claim_ctx` (one row per claim: keys in every relation, early90, new-business flag, label, A25 label-known date, house-seller / aggregator flags); `fwa_g_entity_asof` (one window pass over claim events + label events per entity, strictly earlier day; 9 relations: member, policy term, hospital, agent, agent × hospital, hierarchy h0/h1/h2, branch); `fwa_g_feat_graph_v0` (one row per claim: counts all / 365 / 90 d, early-claim and new-business shares, known labels / positives + shrunk rate, `*_prek` = labels of claims before 2024-03-01 only, pair share / lift, agent claims per 100 policies sold from seller exposure, same-stay flag). F04 = brute-force self-join cross-check.
+- Wrote **`notebooks/21_graph_signal_story.py`** (cells S00–S10b): coverage; **memory test** (entity record before Mar 2024 → 2025–26 claims in thirds, O/E vs intimation-month share, ordered by hop distance) + rolling A25 version; concentration vs 200 within-month relabellings + hidden-manager pattern (h1 team hot, top seller ≤ 1/3); structure-only signals (risky-end quintile O/E, within-month AUC); rings (Louvain on strong agent → hospital ties before the cut, tiers scored on 2025–26); quick XGBoost ablation F0 claim row / F1 + structure / F2 + history (train Mar–Oct 2025, val Nov–Dec 2025, test 2026), within-hospital AUC, SHAP share by relation, graph-caught count, internal case candidates; pre-set gates → verdict; self-contained HTML + PNGs + `story_numbers.json`; S10b hand-back block (aggregates only).
+- Wrote **`docs/14_graph_signal_story_brief.md`** for the office AI: rules, run steps with stop conditions, manager story (8 slides with headline templates, storyline chosen by verdict, caveats, one-pager), hand-back template `fwa_g_story_handback_<date>.md`.
+- Tested both notebooks end to end on synthetic `fwa_g`-shaped tables (PySpark 4.0.0, ANSI on; xgboost 3.0.0; no sklearn needed): clean run, F04 0 mismatches. Bug caught: `LIKE '%NEW%'` matched "Renewal" → now `LIKE 'NEW%' OR '%FRESH%'`. Design fixes from the test: memory groups by thirds of the entity's earlier O/E (big entities always had ≥ 1 earlier positive), hot entity = O/E ≥ 1.5, structure O/E taken at the risky end, not the max bin.
 
 ### Decisions / changes
-- `torchvision==0.29.0+cpu` added to `requirements-gnnfwa-cluster1-C.txt`.
+- **Story** = "does a claim's neighbourhood tell us something its row can't?" **Hero = memory test**: knowledge frozen at Feb 2024 (GDNA / fraud-list labels), tested on 2025–26 claims (PMS labels) after the 12-month label gap → independent of A25 and of label-source quirks.
+- Every comparison = **O/E vs the intimation month's positive share**; concentration vs within-month random relabelling.
+- **House / channel seller codes** = agent codes with ≥ 1,000 claim-linked terms → flagged, excluded from agent / pair / ring features. 4 aggregator hospital codes excluded from pair and rings.
+- Quick ablation is a **preview** (fixed params, stage-1 view, no amounts); F2 uses A25.
+- **Gates [CHOICE, fixed before results]:** G1 memory top-third O/E ≥ 1.3 (lower CI ≥ 1.1, n ≥ 300); G2 ≥ 2 label-free patterns with risky-end O/E ≥ 1.3 (lower CI ≥ 1.1) and within-month AUC ≥ 0.55; G3 PR-AUC gain ≥ 0.02 and within-hospital AUC ≥ 0.60. Verdict GO / PARTIAL / CHECK / NO-GO drives the storyline.
+- `v1_xgboost_model/` folder not written yet; S08 stands in until the v2 build.
 
 ### Open
-- Platform file `_03` must pin `torchvision==0.29.0+cpu` (CPU index), else a restart reinstalls the wrong one. Ask Naveen.
-- `cluster1-observed-constraints.txt` (1 Dec screenshot) may be out of date given the platform files → verify against the cluster before reusing `-c`.
-- T12 (nvidia-nccl-cu12 licence) unchanged.
+- Office AI runs notebooks 20 → 21 per `docs/14`, returns `fwa_g_story_handback_<date>.md`.
+- Confirm the new-business value of `business_type` (F01-CHK) and the house-seller list (ASK 7).
+- A25 real decision date; hackathon date; current model's 65 % on the same test claims.
+- Not mirrored this session: `sessions/decision_log.md`, `progress_tracker.md`, `sessions/session_plan.md` (decisions are listed above; copy at the next sync). User syncs the local repo.
 
 ### Next session starts with
-- Run `run_all.py` on cluster_1; then R0. Raise the `_03` torchvision pin with the platform team.
-
----
+- Read the story hand-back: verdict, which relations carry signal (S04 / S05), structure patterns (S06). Then v2 XGBoost (full ablation with the graph features that showed signal) and v3 GNN (2-layer hetero GraphSAGE; edge types = relations with signal; hubs removed; within-hospital AUC on every model).
